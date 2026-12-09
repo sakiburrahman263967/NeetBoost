@@ -33,5 +33,39 @@ required-features = ["desktop"]
 # cargo-apk2 defaults min_sdk_version to 24, but Skia needs API 26
 # (strtof_l/strtod_l) when it compiles C++ for armv7. The old hand-written
 # AndroidManifest.xml had minSdkVersion 26; keep that here.
+[package.metadata.android]
+package = "app.netboost.mobile"
+
 [package.metadata.android.sdk]
 min_sdk_version = 26
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_NETWORK_STATE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_WIFI_STATE"
+
+# The manifest cargo-apk2 generates has NO activity unless one is declared
+# (it never adds one implicitly) — the v0.1.0 APK installed but could not
+# be launched at all: no launcher entry, no NativeActivity. Declare the
+# NativeActivity entry point for the Rust android_main, with the launcher
+# intent filter and the lib_name the NativeActivity glue uses to load
+# libnetboost_app.so.
+[package.metadata.android.application]
+label = "NetBoost"
+
+[[package.metadata.android.application.activity]]
+name = "android.app.NativeActivity"
+exported = true
+config_changes = "orientation|keyboardHidden|screenSize"
+
+[[package.metadata.android.application.activity.meta_data]]
+name = "android.app.lib_name"
+value = "netboost_app"
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER"]
