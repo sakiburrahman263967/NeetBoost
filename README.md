@@ -1,5 +1,3 @@
-![NetBoost — typewriter banner](assets/netboost-banner.gif)
-
 # NetBoost
 
 [![NetBoost builds](https://github.com/sakiburrahman263967/NeetBoost/actions/workflows/build.yml/badge.svg)](https://github.com/sakiburrahman263967/NeetBoost/actions/workflows/build.yml)
@@ -8,6 +6,10 @@
 [![Slint](https://img.shields.io/badge/Slint-1.19.1-blue)](https://slint.dev/)
 
 ## About
+
+**Sakibur Rahman**
+
+![NetBoost animation](assets/netboost-banner.gif)
 
 - **Speed test** — ping, jitter, download, upload, packet loss, loaded latency.
 - **BDIX checker** — 414 bundled servers, scan, ranking, favourites, per-server speed.
