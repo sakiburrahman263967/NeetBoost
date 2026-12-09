@@ -1,1 +1,0 @@
-Initial NetBoost build with live traffic, speed tests, BDIX scanning, usage history, device diagnostics, storage review and English/Bangla screen controls.
