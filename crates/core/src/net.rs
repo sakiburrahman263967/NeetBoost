@@ -169,15 +169,18 @@ pub async fn scan(
     parallel: usize,
     mut progress: impl FnMut(Probe),
 ) {
-    let jobs = stream::iter(servers.iter().map(|server| async move {
+    // Iterate owned servers: a map over `&Server` makes the probe futures
+    // borrow the iterator item, which the borrow checker rejects here
+    // ("FnOnce is not general enough"). Owned items sidestep it entirely.
+    let jobs = stream::iter(servers.iter().cloned().map(|server| async move {
         if cancel.load(Ordering::Relaxed) {
             return None;
         }
-        let first = probe(client, server).await;
+        let first = probe(client, &server).await;
         if first.reachable || cancel.load(Ordering::Relaxed) {
             Some(first)
         } else {
-            Some(probe(client, server).await)
+            Some(probe(client, &server).await)
         }
     }))
     .buffer_unordered(parallel.clamp(1, 64));
@@ -416,7 +419,7 @@ pub async fn compare_dns(host: &str) -> Result<String> {
     ] {
         let started = Instant::now();
         let result: Result<Vec<String>> = async {
-            let mut response = client.get(base)
+            let response = client.get(base)
                 .query(&[("name", host), ("type", "A")])
                 .header("accept", "application/dns-json")
                 .send().await?.error_for_status()?;
