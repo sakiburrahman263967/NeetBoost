@@ -435,7 +435,8 @@ impl Platform for Android {
                     "(HIDDEN SSID)".into()
                 } else {
                     let ssid: JString = ssid.into();
-                    env.get_string(&ssid)?.into()
+                    let text: String = env.get_string(&ssid)?.into();
+                    text
                 };
                 let frequency = env.get_field(&result, "frequency", "I")?.i()?;
                 let level = env.get_field(&result, "level", "I")?.i()?;
