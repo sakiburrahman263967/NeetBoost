@@ -51,6 +51,42 @@ jobs:
           path: target/**/apk/*.apk
           if-no-files-found: error
 
+  # Release APK (aarch64 only, the phone build): full release profile
+  # (opt-level z + LTO + strip) for the smallest installable APK.
+  # cargo-apk2 never auto-generates a keystore for release builds, so we
+  # generate a debug keystore in the job and point cargo-apk2 at it via
+  # env vars. The keystore is fresh every run, so uninstall the old APK
+  # first, same as the debug builds.
+  apk-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;30.0.16248370"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+      - name: Generate signing keystore
+        run: keytool -genkey -v -keystore "$GITHUB_WORKSPACE/debug.keystore" -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - run: cargo install --locked cargo-apk2 --version 1.5.0
+      - name: Release APK
+        env:
+          CARGO_APK_RELEASE_KEYSTORE: ${{ github.workspace }}/debug.keystore
+          CARGO_APK_RELEASE_KEYSTORE_PASSWORD: android
+        run: cargo apk2 build --release --manifest-path crates/app/Cargo.toml --target aarch64-linux-android --features android --lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netboost-release-aarch64-linux-android
+          path: target/**/apk/*.apk
+          if-no-files-found: error
+
 # No emulator job yet: the new source is a pure-Rust app (android_main, no Java
 # activities), so the old check script's package/activity no longer exists.
 # Re-add emulator checks once the first APK's real package/activity is known.
