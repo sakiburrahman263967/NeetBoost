@@ -29,3 +29,9 @@ path = "src/bin/shot.rs"
 name = "netboost-app"
 path = "src/main.rs"
 required-features = ["desktop"]
+
+# cargo-apk2 defaults min_sdk_version to 24, but Skia needs API 26
+# (strtof_l/strtod_l) when it compiles C++ for armv7. The old hand-written
+# AndroidManifest.xml had minSdkVersion 26; keep that here.
+[package.metadata.android.sdk]
+min_sdk_version = 26
