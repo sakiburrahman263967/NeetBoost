@@ -27,6 +27,7 @@ jobs:
   apk:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         target: [aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android]
     steps:
@@ -40,7 +41,8 @@ jobs:
           targets: ${{ matrix.target }}
       - name: Android SDK and NDK
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;30.0.16248370"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;30.0.16248370"
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
       - run: cargo install --locked cargo-apk2 --version 1.5.0
       - run: cargo apk2 build --manifest-path crates/app/Cargo.toml --target ${{ matrix.target }} --lib
