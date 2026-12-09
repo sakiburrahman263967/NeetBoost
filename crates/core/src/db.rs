@@ -1,362 +1,399 @@
-use crate::{meter::Traffic, net::{Probe, Server}, Result};
-use rusqlite::{params, Connection};
-use serde::{Deserialize, Serialize};
-use std::{fs, io::{BufWriter, Write}, path::Path, time::Duration};
+//! SQLite history: speed tests, BDIX scans, data usage. Versioned migrations.
 
-#[derive(Debug, Deserialize, Serialize)]
-pub struct SpeedRecord {
-    pub mode: String,
-    pub server: String,
-    #[serde(default)]
-    pub transport: String,
-    #[serde(default)]
-    pub isp: String,
-    pub down: Option<f64>,
-    pub up: Option<f64>,
-    pub ping: Option<f64>,
-    pub jitter: Option<f64>,
-    pub loaded_ping: Option<f64>,
-    pub failed: usize,
-    pub attempts: usize,
-    pub note: String,
+use rusqlite::{params, Connection, Result};
+
+const MIGRATIONS: &[&str] = &[
+    "CREATE TABLE speed_tests(
+        id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, network_type TEXT, isp TEXT,
+        server TEXT, mode TEXT NOT NULL, ping_ms REAL, jitter_ms REAL,
+        down_mbps REAL, up_mbps REAL, loss_pct REAL);
+     CREATE INDEX idx_speed_ts ON speed_tests(ts);
+     CREATE TABLE bdix_scans(
+        id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, url TEXT NOT NULL,
+        online INTEGER NOT NULL, tcp_ms INTEGER, ttfb_ms INTEGER, http_code INTEGER);
+     CREATE INDEX idx_scan_url ON bdix_scans(url, ts);
+     CREATE TABLE data_usage(
+        date TEXT NOT NULL, network_type TEXT NOT NULL, rx_bytes INTEGER NOT NULL, tx_bytes INTEGER NOT NULL,
+        PRIMARY KEY(date, network_type));
+     CREATE TABLE favorites(url TEXT PRIMARY KEY);
+     CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT);",
+    // v2: user-added servers, hidden bundled servers, app whitelist, per-app usage
+    "CREATE TABLE custom_servers(url TEXT PRIMARY KEY, title TEXT NOT NULL, cat TEXT NOT NULL, added_ts INTEGER NOT NULL);
+     CREATE TABLE hidden_servers(url TEXT PRIMARY KEY);
+     CREATE TABLE whitelist(package TEXT PRIMARY KEY);
+     CREATE TABLE app_usage(
+        date TEXT NOT NULL, package TEXT NOT NULL, network_type TEXT NOT NULL, rx_bytes INTEGER NOT NULL, tx_bytes INTEGER NOT NULL,
+        PRIMARY KEY(date, package, network_type));",
+];
+
+pub struct Db {
+    conn: Connection,
 }
 
-pub struct Db(Connection);
+#[derive(Debug, Clone, PartialEq)]
+pub struct SpeedRow {
+    pub ts: i64,
+    pub mode: String, // "normal" | "bdix"
+    pub network_type: Option<String>,
+    pub isp: Option<String>,
+    pub server: Option<String>,
+    pub ping_ms: Option<f64>,
+    pub jitter_ms: Option<f64>,
+    pub down_mbps: Option<f64>,
+    pub up_mbps: Option<f64>,
+    pub loss_pct: Option<f64>,
+}
 
 impl Db {
-    pub fn open(path: &Path) -> Result<Self> {
-        if let Some(dir) = path.parent().filter(|dir| !dir.as_os_str().is_empty()) {
-            fs::create_dir_all(dir)?;
+    pub fn open(path: &str) -> Result<Self> {
+        Self::init(Connection::open(path)?)
+    }
+    pub fn memory() -> Result<Self> {
+        Self::init(Connection::open_in_memory()?)
+    }
+
+    fn init(conn: Connection) -> Result<Self> {
+        let v: usize = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        for (i, sql) in MIGRATIONS.iter().enumerate().skip(v) {
+            conn.execute_batch(&format!("BEGIN; {sql} PRAGMA user_version = {}; COMMIT;", i + 1))?;
         }
-        Self::from_connection(Connection::open(path)?)
+        Ok(Self { conn })
     }
 
-    fn from_connection(mut conn: Connection) -> Result<Self> {
-        conn.busy_timeout(Duration::from_secs(2))?;
-        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let version: i64 = tx.pragma_query_value(None, "user_version", |row| row.get(0))?;
-        match version {
-            0 => tx.execute_batch(
-                "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-                 CREATE TABLE tests (id INTEGER PRIMARY KEY, ts TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, result TEXT NOT NULL);
-                 CREATE TABLE scans (id INTEGER PRIMARY KEY, ts TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, url TEXT NOT NULL, result TEXT NOT NULL);
-                 CREATE INDEX scans_by_url ON scans(url, id);
-                 CREATE TABLE daily (day TEXT PRIMARY KEY, rx INTEGER NOT NULL, tx INTEGER NOT NULL);
-                 CREATE TABLE favorites (url TEXT PRIMARY KEY);
-                 CREATE TABLE custom_servers (url TEXT PRIMARY KEY, info TEXT NOT NULL);
-                 PRAGMA user_version = 1;",
-            )?,
-            1 | 2 => {},
-            _ => return Err("This database was created by a newer NetBoost version".into()),
-        }
-        if version<2 {
-            tx.execute_batch("CREATE TABLE app_usage(start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
-                uid INTEGER NOT NULL, packages TEXT NOT NULL, network TEXT NOT NULL, rx INTEGER NOT NULL, tx INTEGER NOT NULL,
-                PRIMARY KEY(start_ms,end_ms,uid,network));
-                CREATE TABLE transport_usage(day TEXT NOT NULL,network TEXT NOT NULL,rx INTEGER NOT NULL,tx INTEGER NOT NULL,
-                PRIMARY KEY(day,network));
-                PRAGMA user_version=2;")?;
-        }
-        tx.execute_batch("CREATE INDEX IF NOT EXISTS tests_by_ts ON tests(ts)")?;
-        tx.commit()?;
-        Ok(Self(conn))
-    }
-
-    pub fn set(&self, key: &str, value: &str) -> Result<()> {
-        self.0.execute("INSERT INTO settings VALUES (?1, ?2)
-            ON CONFLICT(key) DO UPDATE SET value=excluded.value", params![key, value])?;
-        Ok(())
-    }
-
-    pub fn get(&self, key: &str) -> Result<Option<String>> {
-        let mut statement = self.0.prepare("SELECT value FROM settings WHERE key=?1")?;
-        let mut rows = statement.query([key])?;
-        Ok(rows.next()?.map(|row| row.get(0)).transpose()?)
-    }
-
-    pub fn record_tests(&mut self, records: &[SpeedRecord]) -> Result<()> {
-        let tx = self.0.transaction()?;
-        for result in records {
-            tx.execute("INSERT INTO tests(result) VALUES (?1)", [serde_json::to_string(result)?])?;
-        }
-        tx.commit()?;
-        Ok(())
-    }
-
-    pub fn history(&self, limit: i64) -> Result<Vec<(String, SpeedRecord)>> {
-        let mut statement = self.0.prepare("SELECT ts, result FROM tests ORDER BY ts DESC, id DESC LIMIT ?1")?;
-        let mut rows = statement.query([limit])?;
-        let mut result = Vec::new();
-        while let Some(row) = rows.next()? {
-            let raw: String = row.get(1)?;
-            result.push((row.get(0)?, serde_json::from_str(&raw)?));
-        }
-        Ok(result)
-    }
-
-    pub fn filtered_history(&self, days: u32, mode: &str, network: &str, isp: &str) -> Result<Vec<(String, SpeedRecord)>> {
-        let mut query = self.0.prepare(
-            "SELECT ts, result FROM tests WHERE (?1=0 OR ts>=datetime('now', '-'||?1||' days'))
-             AND (?2='' OR json_extract(result,'$.mode')=?2)
-             AND (?3='' OR instr(lower(coalesce(json_extract(result,'$.transport'),'')),lower(?3))>0)
-             AND (?4='' OR instr(lower(coalesce(json_extract(result,'$.isp'),'')),lower(?4))>0)
-             ORDER BY ts DESC, id DESC LIMIT 200")?;
-        let mut rows = query.query(params![days, mode, network, isp])?;
-        let mut out = Vec::new();
-        while let Some(row) = rows.next()? {
-            out.push((row.get(0)?, serde_json::from_str(&row.get::<_,String>(1)?)?));
-        }
-        Ok(out)
-    }
-
-    pub fn time_analysis(&self) -> Result<String> {
-        let mut query = self.0.prepare(
-            "SELECT CAST(strftime('%H', ts, 'localtime') AS INTEGER) / 3 AS slot,
-                    avg(json_extract(result,'$.down')), count(*)
-             FROM tests WHERE ts>=datetime('now','-30 days') AND json_extract(result,'$.mode')='normal'
-             AND json_extract(result,'$.down') IS NOT NULL GROUP BY slot HAVING count(*)>=2
-             ORDER BY avg(json_extract(result,'$.down')) DESC, slot")?;
-        let rows = query.query_map([], |r| Ok((r.get::<_,u32>(0)?*3,r.get::<_,f64>(1)?,r.get::<_,u32>(2)?)))?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
-        if rows.len()<2 { return Ok("Time comparison needs two measured downloads in each of two different 3-hour windows.".into()); }
-        let window = |(h,mbps,n): &(u32,f64,u32)| format!("{h:02}:00–{:02}:59 · {mbps:.1} Mbps ({n} tests)",h+2);
-        Ok(format!("30 DAYS · LOCAL TIME\nFastest measured window: {}\nSlowest measured window: {}",
-            window(&rows[0]), window(&rows[rows.len()-1])))
-    }
-
-    pub fn import_history(&mut self, bytes: &[u8]) -> Result<usize> {
-        if bytes.len()>8*1024*1024 { return Err("Backup exceeds 8 MiB".into()); }
-        let records: Vec<(String,SpeedRecord)> = serde_json::from_slice(bytes)?;
-        if records.len()>50_000 { return Err("Backup contains too many rows".into()); }
-        let tx = self.0.transaction()?;
-        let mut inserted = 0;
-        for (date,r) in records.into_iter().rev() {
-            let valid_date: bool = tx.query_row("SELECT coalesce(strftime('%Y-%m-%d %H:%M:%S',?1,'+0 seconds')=?1,0)",[&date],|row| row.get(0))?;
-            if !valid_date || !matches!(r.mode.as_str(),"normal"|"bdix") || crate::net::endpoint(&r.server).is_err()
-                || r.failed>r.attempts || r.note.len()>4096 || r.isp.len()>256 || r.transport.len()>128
-                || [r.down,r.up,r.ping,r.jitter,r.loaded_ping].into_iter().flatten().any(|n| !n.is_finite() || n<0.0) {
-                return Err("Invalid speed record in backup".into());
-            }
-            let raw=serde_json::to_string(&r)?;
-            // Compare normalized records so backups made before network labels were added also deduplicate.
-            let mut query=tx.prepare("SELECT result FROM tests WHERE ts=?1")?;
-            let known=query.query_map([&date],|row|row.get::<_,String>(0))?
-                .collect::<rusqlite::Result<Vec<_>>>()?;
-            let mut exists=false;
-            for value in known {
-                if serde_json::to_string(&serde_json::from_str::<SpeedRecord>(&value)?)? == raw { exists=true; break; }
-            }
-            if !exists { inserted+=tx.execute("INSERT INTO tests(ts,result) VALUES (?1,?2)",params![date,raw])?; }
-        }
-        tx.commit()?;
-        Ok(inserted)
-    }
-
-    pub fn server_history(&self, url: &str) -> Result<Vec<(String, bool)>> {
-        let mut q=self.0.prepare("SELECT ts,json_extract(result,'$.reachable') FROM scans WHERE url=?1 ORDER BY id DESC LIMIT 12")?;
-        let rows=q.query_map([url], |r| Ok((r.get(0)?,r.get(1)?)))?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
-    }
-
-    pub fn stale_servers(&self) -> Result<Vec<String>> {
-        let mut q=self.0.prepare("SELECT url FROM scans GROUP BY url HAVING
-            max(CASE WHEN json_extract(result,'$.reachable') THEN ts ELSE '' END)<datetime('now','-7 days')
-            AND min(CASE WHEN NOT json_extract(result,'$.reachable') THEN ts END)<=datetime('now','-7 days')
-            AND max(ts)>=datetime('now','-1 day')
-            AND count(DISTINCT CASE WHEN NOT json_extract(result,'$.reachable') AND ts>=date('now','-7 days') THEN date(ts) END)>=7")?;
-        let rows=q.query_map([],|r|r.get(0))?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
-    }
-
-    pub fn monthly_downloads(&self) -> Result<Vec<(String, f64)>> {
-        let mut statement = self.0.prepare(
-            "SELECT ts, result FROM tests WHERE ts >= datetime('now', '-30 days') ORDER BY id",
-        )?;
-        let mut rows = statement.query([])?;
-        let mut result = Vec::new();
-        while let Some(row) = rows.next()? {
-            let raw: String = row.get(1)?;
-            let record: SpeedRecord = serde_json::from_str(&raw)?;
-            if let Some(speed) = record.down.filter(|_| record.mode == "normal") {
-                result.push((row.get(0)?, speed));
-            }
-        }
-        Ok(result)
-    }
-
-    pub fn export_history(&self, dir: &Path) -> Result<()> {
-        let results = self.history(-1)?;
-        let temp = dir.join("speed-history.json.tmp");
-        fs::write(&temp, serde_json::to_vec_pretty(&results)?)?;
-        fs::rename(temp, dir.join("speed-history.json"))?;
-
-        let temp = dir.join("speed-history.csv.tmp");
-        let mut file = BufWriter::new(fs::File::create(&temp)?);
-        writeln!(file, "timestamp_utc,mode,server,download_mbps,upload_mbps,tcp_ping_ms,tcp_jitter_ms,loaded_tcp_ms,failed,attempts")?;
-        let number = |value: Option<f64>| value.map(|value| value.to_string()).unwrap_or_default();
-        for (date, result) in results {
-            writeln!(file, "{},{},{},{},{},{},{},{},{},{}",
-                csv_text(&date), csv_text(&result.mode), csv_text(&result.server), number(result.down),
-                number(result.up), number(result.ping), number(result.jitter), number(result.loaded_ping),
-                result.failed, result.attempts)?;
-        }
-        file.flush()?;
-        fs::rename(temp, dir.join("speed-history.csv"))?;
-        Ok(())
-    }
-
-    pub fn record_scans(&mut self, results: &[Probe]) -> Result<()> {
-        let tx = self.0.transaction()?;
-        for result in results {
-            tx.execute("INSERT INTO scans(url, result) VALUES (?1, ?2)",
-                params![result.url, serde_json::to_string(result)?])?;
-        }
-        tx.commit()?;
-        Ok(())
-    }
-
-    pub fn usage_window(&self, days:u32, from:&str, until:&str) -> Result<(i64,i64)> {
-        if days>0 {
-            let end:i64=self.0.query_row("SELECT CAST(strftime('%s','now') AS INTEGER)*1000",[],|r|r.get(0))?;
-            return Ok((end-i64::from(days.clamp(1,30))*86_400_000,end));
-        }
-        self.0.query_row("SELECT unixepoch(?1,'utc')*1000,
-              min(unixepoch(?2,'+1 day','utc'),unixepoch())*1000
-              WHERE date(?1,'+0 days')=?1 AND date(?2,'+0 days')=?2 AND ?1<=?2
-              AND ?2<=date('now','localtime') AND julianday(?2)-julianday(?1)<366",
-              params![from,until], |r|Ok((r.get(0)?,r.get(1)?)))
-            .map_err(|_|"Enter a valid local date range of up to 366 days, ending today or earlier".into())
-    }
-
-    pub fn cache_app_usage(&mut self, start:i64,end:i64,apps:&[crate::platform::AppTraffic]) -> Result<()> {
-        let tx=self.0.transaction()?;
-        tx.execute("DELETE FROM app_usage WHERE start_ms=?1 AND end_ms=?2",params![start,end])?;
-        for app in apps {
-            for (name,value) in [("wifi",Some(app.wifi)),("mobile",app.mobile)] {
-                if let Some(traffic)=value {
-                    tx.execute("INSERT INTO app_usage VALUES(?1,?2,?3,?4,?5,?6,?7)",
-                        params![start,end,app.uid,app.packages.join(", "),name,i64::try_from(traffic.rx)?,i64::try_from(traffic.tx)?])?;
-                }
-            }
-        }
-        tx.execute("DELETE FROM app_usage WHERE (start_ms,end_ms) NOT IN
-            (SELECT DISTINCT start_ms,end_ms FROM app_usage ORDER BY end_ms DESC,start_ms DESC LIMIT 24)",[])?;
-        tx.commit()?;
-        Ok(())
-    }
-
-    pub fn transport_days(&mut self, rows:&[(String,String,i64,i64)]) -> Result<String> {
-        let tx=self.0.transaction()?;
-        for (day,network,rx,sent) in rows {
-            if *rx<0 || *sent<0 {continue;}
-            tx.execute("INSERT OR REPLACE INTO transport_usage VALUES(?1,?2,?3,?4)",params![day,network,rx,sent])?;
-        }
-        let mut lines=Vec::new();
-        for days in [1,7,30] {
-            let mut q=tx.prepare("SELECT network,sum(rx),sum(tx),count(*) FROM transport_usage
-                WHERE day BETWEEN date('now','localtime',?1) AND date('now','localtime') GROUP BY network ORDER BY network")?;
-            let rows=q.query_map([format!("-{} days",days-1)],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?,r.get::<_,u32>(3)?)))?;
-            for row in rows {
-                let (network,rx,sent,n)=row?;
-                lines.push(format!("{days}d {network} · ↓ {:.1} / ↑ {:.1} MB · {n} days reported",rx as f64/1e6,sent as f64/1e6));
-            }
-        }
-        tx.commit()?;
-        Ok(lines.join("\n"))
-    }
-
-    pub fn add_usage(&self, bytes: Traffic) -> Result<()> {
-        self.0.execute(
-            "INSERT INTO daily VALUES (date('now', 'localtime'), ?1, ?2)
-             ON CONFLICT(day) DO UPDATE SET rx=rx+excluded.rx, tx=tx+excluded.tx",
-            params![i64::try_from(bytes.rx)?, i64::try_from(bytes.tx)?],
+    pub fn add_speed(&self, r: &SpeedRow) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO speed_tests(ts,network_type,isp,server,mode,ping_ms,jitter_ms,down_mbps,up_mbps,loss_pct)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)",
+            params![r.ts, r.network_type, r.isp, r.server, r.mode, r.ping_ms, r.jitter_ms, r.down_mbps, r.up_mbps, r.loss_pct],
         )?;
         Ok(())
     }
 
-    pub fn usage(&self, days: i32) -> Result<Traffic> {
-        if !(1..=366).contains(&days) {
-            return Err("Usage window outside supported range".into());
-        }
-        let (rx, tx): (i64, i64) = self.0.query_row(
-            "SELECT COALESCE(SUM(rx),0), COALESCE(SUM(tx),0) FROM daily
-             WHERE day >= date('now', 'localtime', ?1)",
-            [format!("-{} days", days - 1)],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+    /// Newest first.
+    pub fn recent_speeds(&self, limit: u32, mode: Option<&str>) -> Result<Vec<SpeedRow>> {
+        let mut st = self.conn.prepare(
+            "SELECT ts,mode,network_type,isp,server,ping_ms,jitter_ms,down_mbps,up_mbps,loss_pct
+             FROM speed_tests WHERE (?1 IS NULL OR mode = ?1) ORDER BY ts DESC LIMIT ?2",
         )?;
-        Ok(Traffic { rx: u64::try_from(rx)?, tx: u64::try_from(tx)? })
+        let rows = st.query_map(params![mode, limit], |r| {
+            Ok(SpeedRow {
+                ts: r.get(0)?, mode: r.get(1)?, network_type: r.get(2)?, isp: r.get(3)?, server: r.get(4)?,
+                ping_ms: r.get(5)?, jitter_ms: r.get(6)?, down_mbps: r.get(7)?, up_mbps: r.get(8)?, loss_pct: r.get(9)?,
+            })
+        })?;
+        rows.collect()
     }
 
-    pub fn favorite(&self, url: &str, enabled: bool) -> Result<()> {
-        if enabled {
-            self.0.execute("INSERT OR IGNORE INTO favorites VALUES (?1)", [url])?;
+    /// (average, best, worst) download Mbps since `since_ts`.
+    pub fn down_summary(&self, since_ts: i64) -> Result<Option<(f64, f64, f64)>> {
+        self.conn.query_row(
+            "SELECT AVG(down_mbps),MAX(down_mbps),MIN(down_mbps) FROM speed_tests WHERE ts>=?1 AND down_mbps IS NOT NULL",
+            [since_ts],
+            |r| Ok(r.get::<_, Option<f64>>(0)?.zip(r.get::<_, Option<f64>>(1)?).zip(r.get::<_, Option<f64>>(2)?).map(|((a, b), c)| (a, b, c))),
+        )
+    }
+
+    pub fn add_scan(&self, ts: i64, url: &str, online: bool, tcp: Option<u32>, ttfb: Option<u32>, code: Option<u16>) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO bdix_scans(ts,url,online,tcp_ms,ttfb_ms,http_code) VALUES (?1,?2,?3,?4,?5,?6)",
+            params![ts, url, online, tcp, ttfb, code],
+        )?;
+        Ok(())
+    }
+
+    /// Save a whole scan in one transaction (fast even on slow flash storage).
+    pub fn add_scans(&self, ts: i64, rows: &[(String, bool, Option<u32>, Option<u32>, Option<u16>)]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        {
+            let mut st = tx.prepare("INSERT INTO bdix_scans(ts,url,online,tcp_ms,ttfb_ms,http_code) VALUES (?1,?2,?3,?4,?5,?6)")?;
+            for (url, on, tcp, ttfb, code) in rows {
+                st.execute(params![ts, url, on, tcp, ttfb, code])?;
+            }
+        }
+        tx.commit()
+    }
+
+    /// Servers that never came online since `since_ts` and were checked at least `min_checks` times
+    /// (candidates for "remove dead link").
+    pub fn dead_servers(&self, since_ts: i64, min_checks: u32) -> Result<Vec<String>> {
+        let mut st = self.conn.prepare(
+            "SELECT url FROM bdix_scans WHERE ts>=?1 GROUP BY url HAVING COUNT(*)>=?2 AND SUM(online)=0",
+        )?;
+        let rows = st.query_map(params![since_ts, min_checks], |r| r.get(0))?;
+        rows.collect()
+    }
+
+    /// Add to a day's usage (accumulates).
+    pub fn add_usage(&self, date: &str, network: &str, rx: u64, tx: u64) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO data_usage(date,network_type,rx_bytes,tx_bytes) VALUES (?1,?2,?3,?4)
+             ON CONFLICT(date,network_type) DO UPDATE SET rx_bytes=rx_bytes+?3, tx_bytes=tx_bytes+?4",
+            params![date, network, rx as i64, tx as i64],
+        )?;
+        Ok(())
+    }
+
+    pub fn usage_between(&self, from: &str, to: &str) -> Result<Vec<(String, String, u64, u64)>> {
+        let mut st = self.conn.prepare(
+            "SELECT date,network_type,rx_bytes,tx_bytes FROM data_usage WHERE date BETWEEN ?1 AND ?2 ORDER BY date",
+        )?;
+        let rows = st.query_map([from, to], |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)? as u64, r.get::<_, i64>(3)? as u64)))?;
+        rows.collect()
+    }
+
+    pub fn set_favorite(&self, url: &str, on: bool) -> Result<()> {
+        if on {
+            self.conn.execute("INSERT OR IGNORE INTO favorites(url) VALUES (?1)", [url])?;
         } else {
-            self.0.execute("DELETE FROM favorites WHERE url=?1", [url])?;
+            self.conn.execute("DELETE FROM favorites WHERE url=?1", [url])?;
         }
         Ok(())
     }
 
     pub fn favorites(&self) -> Result<Vec<String>> {
-        let mut statement = self.0.prepare("SELECT url FROM favorites")?;
-        let rows = statement.query_map([], |row| row.get(0))?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
+        let mut st = self.conn.prepare("SELECT url FROM favorites ORDER BY url")?;
+        let rows = st.query_map([], |r| r.get(0))?;
+        rows.collect()
     }
 
-    pub fn add_servers(&mut self, servers: &[Server]) -> Result<()> {
-        let tx = self.0.transaction()?;
-        for server in servers {
-            tx.execute(
-                "INSERT INTO custom_servers VALUES (?1, ?2) ON CONFLICT(url) DO UPDATE SET info=excluded.info",
-                params![server.url, serde_json::to_string(server)?],
-            )?;
+
+    // ---- server list management
+
+    pub fn add_custom_servers(&self, ts: i64, servers: &[crate::bdix::Server]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        {
+            let mut st = tx.prepare("INSERT OR REPLACE INTO custom_servers(url,title,cat,added_ts) VALUES (?1,?2,?3,?4)")?;
+            for s in servers {
+                let cat = if s.cat == crate::bdix::Category::LiveTv { "T" } else { "M" };
+                st.execute(params![s.url, s.title, cat, ts])?;
+            }
         }
-        tx.commit()?;
+        tx.commit()
+    }
+
+    pub fn custom_servers(&self) -> Result<Vec<crate::bdix::Server>> {
+        let mut st = self.conn.prepare("SELECT title,url,cat FROM custom_servers ORDER BY added_ts, url")?;
+        let rows = st.query_map([], |r| {
+            let cat: String = r.get(2)?;
+            Ok(crate::bdix::Server {
+                title: r.get(0)?,
+                url: r.get(1)?,
+                cat: if cat == "T" { crate::bdix::Category::LiveTv } else { crate::bdix::Category::Media },
+            })
+        })?;
+        rows.collect()
+    }
+
+    /// Remove servers from the visible list: custom ones are deleted, bundled/remote ones are hidden.
+    pub fn remove_servers(&self, urls: &[String]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        for u in urls {
+            tx.execute("DELETE FROM custom_servers WHERE url=?1", [u])?;
+            tx.execute("INSERT OR IGNORE INTO hidden_servers(url) VALUES (?1)", [u])?;
+            tx.execute("DELETE FROM favorites WHERE url=?1", [u])?;
+        }
+        tx.commit()
+    }
+
+    pub fn hidden_servers(&self) -> Result<std::collections::HashSet<String>> {
+        let mut st = self.conn.prepare("SELECT url FROM hidden_servers")?;
+        let rows = st.query_map([], |r| r.get::<_, String>(0))?;
+        rows.collect()
+    }
+
+    // ---- whitelist (apps the cleaner must never stop)
+
+    pub fn set_whitelist(&self, package: &str, on: bool) -> Result<()> {
+        if on {
+            self.conn.execute("INSERT OR IGNORE INTO whitelist(package) VALUES (?1)", [package])?;
+        } else {
+            self.conn.execute("DELETE FROM whitelist WHERE package=?1", [package])?;
+        }
         Ok(())
     }
 
-    pub fn custom_servers(&self) -> Result<Vec<Server>> {
-        let mut statement = self.0.prepare("SELECT info FROM custom_servers ORDER BY url")?;
-        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
-        rows.map(|row| Ok(serde_json::from_str(&row?)?)).collect()
+    pub fn whitelist(&self) -> Result<Vec<String>> {
+        let mut st = self.conn.prepare("SELECT package FROM whitelist ORDER BY package")?;
+        let rows = st.query_map([], |r| r.get(0))?;
+        rows.collect()
     }
-}
 
-fn csv_text(text: &str) -> String {
-    format!("\"{}\"", text.replace('"', "\"\""))
+    // ---- per-app data usage
+
+    pub fn add_app_usage(&self, date: &str, package: &str, network: &str, rx: u64, tx: u64) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO app_usage(date,package,network_type,rx_bytes,tx_bytes) VALUES (?1,?2,?3,?4,?5)
+             ON CONFLICT(date,package,network_type) DO UPDATE SET rx_bytes=rx_bytes+?4, tx_bytes=tx_bytes+?5",
+            params![date, package, network, rx as i64, tx as i64],
+        )?;
+        Ok(())
+    }
+
+    /// Biggest data users in a date range: (package, rx+tx bytes), descending.
+    pub fn top_apps(&self, from: &str, to: &str, limit: u32) -> Result<Vec<(String, u64)>> {
+        let mut st = self.conn.prepare(
+            "SELECT package, SUM(rx_bytes+tx_bytes) AS t FROM app_usage WHERE date BETWEEN ?1 AND ?2 GROUP BY package ORDER BY t DESC LIMIT ?3",
+        )?;
+        let rows = st.query_map(params![from, to, limit], |r| Ok((r.get(0)?, r.get::<_, i64>(1)? as u64)))?;
+        rows.collect()
+    }
+
+    /// Speed rows between two timestamps (oldest first) for analytics/reports.
+    pub fn speeds_between(&self, from_ts: i64, to_ts: i64) -> Result<Vec<SpeedRow>> {
+        let mut v = self.recent_speeds_range(from_ts, to_ts)?;
+        v.reverse();
+        Ok(v)
+    }
+
+    fn recent_speeds_range(&self, from_ts: i64, to_ts: i64) -> Result<Vec<SpeedRow>> {
+        let mut st = self.conn.prepare(
+            "SELECT ts,mode,network_type,isp,server,ping_ms,jitter_ms,down_mbps,up_mbps,loss_pct
+             FROM speed_tests WHERE ts BETWEEN ?1 AND ?2 ORDER BY ts DESC",
+        )?;
+        let rows = st.query_map(params![from_ts, to_ts], |r| {
+            Ok(SpeedRow {
+                ts: r.get(0)?, mode: r.get(1)?, network_type: r.get(2)?, isp: r.get(3)?, server: r.get(4)?,
+                ping_ms: r.get(5)?, jitter_ms: r.get(6)?, down_mbps: r.get(7)?, up_mbps: r.get(8)?, loss_pct: r.get(9)?,
+            })
+        })?;
+        rows.collect()
+    }
+
+    pub fn set_setting(&self, k: &str, v: &str) -> Result<()> {
+        self.conn.execute("INSERT INTO settings(key,value) VALUES (?1,?2) ON CONFLICT(key) DO UPDATE SET value=?2", [k, v])?;
+        Ok(())
+    }
+
+    pub fn setting(&self, k: &str) -> Result<Option<String>> {
+        match self.conn.query_row("SELECT value FROM settings WHERE key=?1", [k], |r| r.get(0)) {
+            Ok(v) => Ok(Some(v)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn upgrade_keeps_legacy_results_and_import_is_atomic() {
-        let conn=Connection::open_in_memory().unwrap();
-        conn.execute_batch("CREATE TABLE tests(id INTEGER PRIMARY KEY, ts TEXT NOT NULL,result TEXT NOT NULL);
-            PRAGMA user_version=1;").unwrap();
-        let old=serde_json::json!({"mode":"normal","server":"https://example.org/file","down":42.0,
-            "up":null,"ping":null,"jitter":null,"loaded_ping":null,"failed":0,"attempts":0,"note":""});
-        let date="2026-01-01 00:00:00";
-        conn.execute("INSERT INTO tests(ts,result) VALUES (?1,?2)",params![date,old.to_string()]).unwrap();
-        let mut db=Db::from_connection(conn).unwrap();
-        let duplicate=serde_json::json!([[date,old.clone()]]);
-        assert_eq!(db.import_history(&serde_json::to_vec(&duplicate).unwrap()).unwrap(),0);
-        let bad=serde_json::json!([["invalid timestamp",old.clone()],["2026-01-02 00:00:00",old]]);
-        assert!(db.import_history(&serde_json::to_vec(&bad).unwrap()).is_err());
-        assert_eq!(db.history(-1).unwrap().len(),1);
-        assert!(db.filtered_history(0,"bdix","","").unwrap().is_empty());
-        assert_eq!(db.filtered_history(0,"normal","","").unwrap().len(),1);
+    fn row(ts: i64, mode: &str, down: f64) -> SpeedRow {
+        SpeedRow { ts, mode: mode.into(), network_type: Some("wifi".into()), isp: None, server: None,
+            ping_ms: Some(20.0), jitter_ms: Some(2.0), down_mbps: Some(down), up_mbps: Some(5.0), loss_pct: Some(0.0) }
     }
 
     #[test]
-    fn migrations_and_usage() {
-        let db = Db::from_connection(Connection::open_in_memory().unwrap()).unwrap();
-        db.set("lite", "1").unwrap();
-        assert_eq!(db.get("lite").unwrap().as_deref(), Some("1"));
-        db.add_usage(Traffic { rx: 25, tx: 10 }).unwrap();
-        db.add_usage(Traffic { rx: 5, tx: 5 }).unwrap();
-        assert_eq!(db.usage(1).unwrap(), Traffic { rx: 30, tx: 15 });
-        db.favorite("http://example.org/", true).unwrap();
-        assert_eq!(db.favorites().unwrap(), ["http://example.org/"]);
+    fn speed_history_and_summary() {
+        let db = Db::memory().unwrap();
+        db.add_speed(&row(100, "normal", 20.0)).unwrap();
+        db.add_speed(&row(200, "bdix", 80.0)).unwrap();
+        db.add_speed(&row(300, "normal", 10.0)).unwrap();
+        let all = db.recent_speeds(10, None).unwrap();
+        assert_eq!(all.iter().map(|r| r.ts).collect::<Vec<_>>(), vec![300, 200, 100]);
+        assert_eq!(db.recent_speeds(10, Some("bdix")).unwrap().len(), 1);
+        let (avg, best, worst) = db.down_summary(0).unwrap().unwrap();
+        assert_eq!((best, worst), (80.0, 10.0));
+        assert!((avg - 36.666).abs() < 0.01);
+        assert!(db.down_summary(1000).unwrap().is_none());
     }
+
+    #[test]
+    fn dead_server_detection() {
+        let db = Db::memory().unwrap();
+        for t in 0..3 {
+            db.add_scan(t, "http://dead", false, None, None, None).unwrap();
+            db.add_scan(t, "http://flaky", t == 1, Some(9), None, None).unwrap();
+        }
+        db.add_scan(0, "http://new", false, None, None, None).unwrap();
+        assert_eq!(db.dead_servers(0, 3).unwrap(), vec!["http://dead".to_string()]);
+    }
+
+    #[test]
+    fn batch_scan_insert() {
+        let db = Db::memory().unwrap();
+        let rows: Vec<_> = (0..500).map(|i| (format!("http://s{i}"), i % 2 == 0, Some(5u32), None, Some(200u16))).collect();
+        db.add_scans(10, &rows).unwrap();
+        db.add_scans(20, &rows).unwrap();
+        assert_eq!(db.dead_servers(0, 2).unwrap().len(), 250);
+    }
+
+    #[test]
+    fn usage_accumulates_and_favorites_settings() {
+        let db = Db::memory().unwrap();
+        db.add_usage("2026-12-08", "wifi", 100, 10).unwrap();
+        db.add_usage("2026-12-08", "wifi", 50, 5).unwrap();
+        assert_eq!(db.usage_between("2026-12-01", "2026-12-31").unwrap(), vec![("2026-12-08".into(), "wifi".into(), 150, 15)]);
+        db.set_favorite("http://a", true).unwrap();
+        db.set_favorite("http://a", true).unwrap();
+        assert_eq!(db.favorites().unwrap().len(), 1);
+        db.set_favorite("http://a", false).unwrap();
+        assert!(db.favorites().unwrap().is_empty());
+        assert_eq!(db.setting("lang").unwrap(), None);
+        db.set_setting("lang", "bn").unwrap();
+        db.set_setting("lang", "en").unwrap();
+        assert_eq!(db.setting("lang").unwrap().as_deref(), Some("en"));
+    }
+
+    #[test]
+    fn migrations_are_idempotent_on_file() {
+        let p = std::env::temp_dir().join(format!("nb_test_{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        Db::open(p.to_str().unwrap()).unwrap().set_setting("a", "1").unwrap();
+        let db = Db::open(p.to_str().unwrap()).unwrap(); // reopen: no re-migration error, data kept
+        assert_eq!(db.setting("a").unwrap().as_deref(), Some("1"));
+        let _ = std::fs::remove_file(&p);
+    }
+
+    #[test]
+    fn server_management_whitelist_app_usage() {
+        use crate::bdix::{Category, Server};
+        let db = Db::memory().unwrap();
+        let a = Server { title: "mine".into(), url: "http://10.9.9.9".into(), cat: Category::LiveTv };
+        db.add_custom_servers(5, &[a.clone()]).unwrap();
+        assert_eq!(db.custom_servers().unwrap(), vec![a]);
+        db.set_favorite("http://10.9.9.9", true).unwrap();
+        db.remove_servers(&["http://10.9.9.9".into(), "http://bundled".into()]).unwrap();
+        assert!(db.custom_servers().unwrap().is_empty());
+        assert!(db.favorites().unwrap().is_empty());
+        assert_eq!(db.hidden_servers().unwrap().len(), 2);
+
+        db.set_whitelist("com.bank", true).unwrap();
+        db.set_whitelist("com.chat", true).unwrap();
+        db.set_whitelist("com.bank", false).unwrap();
+        assert_eq!(db.whitelist().unwrap(), vec!["com.chat".to_string()]);
+
+        db.add_app_usage("2026-12-01", "com.a", "wifi", 100, 50).unwrap();
+        db.add_app_usage("2026-12-01", "com.a", "wifi", 10, 5).unwrap();
+        db.add_app_usage("2026-12-02", "com.b", "mobile", 500, 0).unwrap();
+        assert_eq!(db.top_apps("2026-12-01", "2026-12-31", 5).unwrap(), vec![("com.b".into(), 500), ("com.a".into(), 165)]);
+    }
+
+    #[test]
+    fn upgrade_from_v1_keeps_data() {
+        // a v1 database (only the first migration applied) must upgrade in place without losing rows
+        let p = std::env::temp_dir().join(format!("nb_v1_{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        {
+            let c = rusqlite::Connection::open(&p).unwrap();
+            c.execute_batch(&format!("BEGIN; {} PRAGMA user_version = 1; COMMIT;", MIGRATIONS[0])).unwrap();
+            c.execute("INSERT INTO settings(key,value) VALUES ('lang','bn')", []).unwrap();
+            c.execute("INSERT INTO favorites(url) VALUES ('http://x')", []).unwrap();
+        }
+        let db = Db::open(p.to_str().unwrap()).unwrap();
+        assert_eq!(db.setting("lang").unwrap().as_deref(), Some("bn"));
+        assert_eq!(db.favorites().unwrap(), vec!["http://x".to_string()]);
+        db.set_whitelist("p", true).unwrap(); // v2 tables exist now
+        let _ = std::fs::remove_file(&p);
+    }
+
+    #[test]
+    fn speeds_between_oldest_first() {
+        let db = Db::memory().unwrap();
+        for t in [10, 20, 30, 40] {
+            db.add_speed(&row(t, "normal", t as f64)).unwrap();
+        }
+        let v = db.speeds_between(15, 35).unwrap();
+        assert_eq!(v.iter().map(|r| r.ts).collect::<Vec<_>>(), vec![20, 30]);
+    }
+
 }

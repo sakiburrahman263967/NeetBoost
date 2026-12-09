@@ -8,6 +8,5 @@ name = "netboost"
 path = "src/main.rs"
 
 [dependencies]
-netboost-core.workspace = true
-tokio.workspace = true
-serde_json.workspace = true
+netboost-core = { path = "../core" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }

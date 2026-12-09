@@ -1,9 +1,16 @@
+//! NetBoost core: platform-independent logic.
+pub mod bdix;
+pub mod netmeter;
+pub mod speedtest;
 pub mod db;
-pub mod meter;
-pub mod net;
+pub mod sysinfo;
 pub mod platform;
+pub mod procs;
+pub mod analytics;
+pub mod export;
+pub mod timeutil;
+pub mod diagnostics;
 pub mod report;
-pub mod update;
-
-pub type Error = Box<dyn std::error::Error + Send + Sync>;
-pub type Result<T> = std::result::Result<T, Error>;
+pub mod i18n;
+#[cfg(feature = "android")]
+pub mod android;

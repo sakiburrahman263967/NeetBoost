@@ -1,672 +1,740 @@
-import { LineEdit, ListView, ScrollView, TextEdit } from "std-widgets.slint";
-import "fonts/LiberationMono-Regular.ttf";
+import "fonts/CourierPrime-Regular.ttf";
+import "fonts/CourierPrime-Bold.ttf";
 import "fonts/NotoSansBengali-Regular.ttf";
+import "fonts/NotoSansBengali-Bold.ttf";
 
-export struct ServerRow {
+export global Theme {
+    out property <color> casing: #E9E5D8;
+    out property <color> casing-shade: #D6D1C0;
+    out property <color> keycap: #F8F6EE;
+    out property <color> keycap-edge: #CFCABA;
+    out property <color> chrome: #B9BDC2;
+    out property <color> ink: #1E1E1E;
+    out property <color> ink-soft: #5B574C;
+    out property <color> red: #B3362C;
+    out property <color> blue: #2F5D8A;
+    out property <color> paper: #FBF8EC;
+    out property <color> paper-line: #E1DBC4;
+    in-out property <string> mono: "Courier Prime";
+    in-out property <bool> bn: false; // Bangla: no letter-spacing (it breaks conjuncts)
+    in-out property <bool> lite: false; // low-end phones: flat keys, no 3D edge
+}
+
+export struct Row {
+    n: string,
     title: string,
+    host: string,
+    ms: string,
+    online: bool,
+    scanned: bool,
+    rank: int,
     url: string,
-    note: string,
-    state: int,
-    favorite: bool,
+    fav: bool,
 }
+export struct HistRow { when: string, down: string, up: string, ping: string }
 
-export global KeyEffects {
-    in property <bool> sound;
-    in property <bool> haptic;
-    callback activated();
-}
-global Ink {
-    out property <color> casing: #e9e5d8;
-    out property <color> shade: #d6d1c0;
-    out property <color> cap: #f8f6ee;
-    out property <color> edge: #cfcaba;
-    out property <color> chrome: #b9bdc2;
-    out property <color> text: #1e1e1e;
-    out property <color> soft: #5b574c;
-    out property <color> red: #b3362c;
-    out property <color> blue: #2f5d8a;
-    out property <color> paper: #fbf8ec;
-    out property <color> rule: #e1dbc4;
-}
+export struct ProcRow { name: string, mem: string }
+export struct CoreRow { label: string, pct: float, text: string }
 
-component Label inherits Text {
-    color: Ink.text;
-    font-size: 13px;
-    wrap: word-wrap;
-}
-component Heading inherits Label {
-    font-size: 18px;
-    font-weight: 700;
-}
+// Round white plastic key with chrome ring; sinks 3px when pressed.
 component KeyCap inherits Rectangle {
     in property <string> label;
-    in property <bool> lite;
-    in property <bool> active;
-    callback tapped;
-    min-width: 46px;
-    min-height: 42px;
-    border-radius: 13px;
-    border-width: 1px;
-    border-color: Ink.chrome;
-    background: root.lite ? Ink.cap : Ink.edge;
+    in property <color> ink: Theme.ink;
+    in property <bool> active: false;
+    in property <length> font: 11px;
+    callback clicked;
+    property <bool> down: touch.pressed || root.active;
+    min-height: 40px;
+    background: Theme.chrome;
+    border-radius: self.height / 2;
     Rectangle {
-        width: parent.width - 4px;
-        height: parent.height - 6px;
-        x: 2px;
-        y: touch.pressed && !root.lite ? 4px : 1px;
-        background: root.active ? Ink.blue : Ink.cap;
-        border-radius: 11px;
-        Label {
-            width: parent.width - 4px;
-            x: 2px;
-            height: parent.height;
+        visible: !Theme.lite;
+        x: 2px; y: 2px + (root.down ? 0px : 3px);
+        width: parent.width - 4px; height: parent.height - 5px;
+        border-radius: self.height / 2;
+        background: Theme.keycap-edge;
+    }
+    Rectangle {
+        x: 2px; y: 2px + (root.down ? 3px : 0px);
+        width: parent.width - 4px; height: parent.height - 5px;
+        border-radius: self.height / 2;
+        background: root.down ? #EFEBDC : Theme.keycap;
+        border-width: 1px;
+        border-color: Theme.keycap-edge;
+        Text {
             text: root.label;
-            color: root.active ? white : Ink.text;
-            vertical-alignment: center;
+            color: root.ink;
+            font-family: Theme.mono;
+            font-weight: 700;
+            font-size: root.font;
             horizontal-alignment: center;
-            font-size: 11px;
+            vertical-alignment: center;
         }
     }
-    touch := TouchArea { clicked => { if (KeyEffects.sound || KeyEffects.haptic) { KeyEffects.activated(); } root.tapped(); } }
-}
-component ScanDial inherits Rectangle {
-    in property <float> progress;
-    in property <bool> busy;
-    in property <bool> lite;
-    in property <string> label;
-    callback tapped;
-    height: 96px;
-    min-width: 96px;
-    max-width: 96px;
-    border-width: 1px;
-    border-color: Ink.soft;
-    border-radius: 48px;
-    background: Ink.chrome;
-    Rectangle {
-        x: 5px;
-        y: 5px;
-        width: 86px;
-        height: 86px;
-        border-radius: 43px;
-        border-width: 2px;
-        border-color: Ink.edge;
-        background: Ink.shade;
-        Rectangle {
-            x: 11px;
-            y: 11px;
-            width: 64px;
-            height: 64px;
-            border-radius: 32px;
-            border-width: 1px;
-            border-color: root.busy ? Ink.red : Ink.blue;
-            background: root.lite || !dial-touch.pressed ? Ink.cap : Ink.edge;
-            Label {
-                text: root.label;
-                width: parent.width - 12px;
-                height: parent.height;
-                x: 6px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                font-size: 10px;
-                color: root.busy ? Ink.red : Ink.text;
-            }
-        }
-        Rectangle {
-            x: 35px;
-            y: 5px;
-            width: 16px * root.progress;
-            height: 3px;
-            border-radius: 1.5px;
-            background: Ink.blue;
-        }
-    }
-    dial-touch := TouchArea { clicked => { if (KeyEffects.sound || KeyEffects.haptic) { KeyEffects.activated(); } root.tapped(); } }
+    touch := TouchArea { clicked => { root.clicked(); } }
 }
 
-component Paper inherits Rectangle {
-    background: Ink.paper;
-    border-width: 1px;
-    border-color: Ink.rule;
-    border-radius: 4px;
+// Rubber-stamp label.
+component Stamp inherits Rectangle {
+    in property <string> text;
+    in property <color> tone: Theme.blue;
+    border-width: 1.5px;
+    border-color: root.tone;
+    border-radius: 3px;
+    width: 58px; height: 18px;
+    Text {
+        text: root.text;
+        color: root.tone;
+        font-family: Theme.mono;
+        font-weight: 700;
+        font-size: 9px;
+        letter-spacing: Theme.bn ? 0px : 1px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// Typed line with dotted leader:  LABEL ........ VALUE
+component Leader inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <color> tone: Theme.ink;
+    spacing: 4px;
+    height: 18px;
+    Text { text: root.label; color: Theme.ink-soft; font-family: Theme.mono; font-size: 11px; font-weight: 700; vertical-alignment: center; }
+    Rectangle {
+        horizontal-stretch: 1; min-width: 8px; clip: true;
+        Text {
+            x: 0px; y: 0px; height: parent.height;
+            text: "......................................................................";
+            color: Theme.ink-soft; font-family: Theme.mono; font-size: 11px;
+            wrap: no-wrap; vertical-alignment: center;
+        }
+    }
+    Text { text: root.value; color: root.tone; font-family: Theme.mono; font-size: 12px; font-weight: 700; vertical-alignment: center; }
+}
+
+// Platen-knob progress dial with a typed percentage.
+component Dial inherits Rectangle {
+    in property <float> progress; // 0..1
+    in property <string> big;
+    in property <string> small;
+    in property <string> hint;
+    in property <bool> busy: false;
+    callback pressed;
+    width: 168px; height: 168px;
+    property <float> p: progress < 0.0001 ? 0.0001 : (progress > 0.9999 ? 0.9999 : progress);
+    // outer chrome knob
+    Rectangle { background: Theme.chrome; border-radius: 84px; }
+    Rectangle { x: 5px; y: 5px; width: 158px; height: 158px; border-radius: 79px; background: Theme.casing-shade; }
+    // tick marks
+    for i in 36: Rectangle {
+        x: 84px + 74px * Math.sin(i * 10deg) - 1px;
+        y: 84px - 74px * Math.cos(i * 10deg) - 1px;
+        width: i7(i) ? 3px : 2px; height: i7(i) ? 3px : 2px;
+        background: Theme.ink-soft; border-radius: 2px;
+    }
+    // progress ink arc
+    Path {
+        width: 168px; height: 168px;
+        viewbox-width: 168; viewbox-height: 168;
+        stroke: root.progress > 0 ? Theme.blue : transparent;
+        stroke-width: 6px;
+        fill: transparent;
+        commands: "M 84 14 A 70 70 0 " + (root.p > 0.5 ? 1 : 0) + " 1 " + (84 + 70 * Math.sin(root.p * 360deg)) + " " + (84 - 70 * Math.cos(root.p * 360deg));
+    }
+    KeyCap {
+        x: 34px; y: 34px; width: 100px; height: 100px;
+        label: "";
+        clicked => { root.pressed(); }
+    }
+    VerticalLayout {
+        x: 34px; y: 34px; width: 100px; height: 100px; alignment: center; spacing: 2px;
+        padding-bottom: 6px;
+        Text { text: root.big; color: Theme.ink; font-family: Theme.mono; font-weight: 700; font-size: 26px; horizontal-alignment: center; }
+        Text { text: root.small; color: Theme.ink-soft; font-family: Theme.mono; font-size: 9px; letter-spacing: Theme.bn ? 0px : 1px; horizontal-alignment: center; }
+    }
+    pure function i7(i: int) -> bool { return Math.mod(i, 9) == 0; }
+}
+
+export global Strings {
+    in property <string> nav-home: "HOME";
+    in property <string> nav-speed: "SPEED";
+    in property <string> nav-bdix: "BDIX";
+    in property <string> nav-tools: "TOOLS";
+    in property <string> nav-set: "SET";
+    in property <string> sub-home: "DASHBOARD";
+    in property <string> sub-speed: "SPEED REPORT";
+    in property <string> sub-bdix: "BDIX LEDGER";
+    in property <string> sub-tools: "WORKSHOP";
+    in property <string> sub-set: "SETTINGS";
+    in property <string> sub-diag: "DIAGNOSTICS";
+    in property <string> live-traffic: "LIVE TRAFFIC";
+    in property <string> down: "DOWN";
+    in property <string> up: "UP";
+    in property <string> device-status: "DEVICE STATUS";
+    in property <string> ram: "RAM";
+    in property <string> cpu: "CPU";
+    in property <string> storage: "STORAGE";
+    in property <string> battery: "BATTERY";
+    in property <string> quick-keys: "QUICK KEYS";
+    in property <string> speed-test: "SPEED TEST";
+    in property <string> bdix-scan: "BDIX SCAN";
+    in property <string> ping: "PING";
+    in property <string> jitter: "JITTER";
+    in property <string> loss: "LOSS";
+    in property <string> go: "GO";
+    in property <string> tap-test: "TAP TO TEST";
+    in property <string> tap-scan: "TAP TO SCAN";
+    in property <string> online: "ONLINE";
+    in property <string> offline: "OFFLINE";
+    in property <string> all: "ALL";
+    in property <string> media: "MEDIA";
+    in property <string> tv: "TV";
+    in property <string> fav: "FAV";
+    in property <string> avg-ms: "AVG MS";
+    in property <string> fastest: "FASTEST";
+    in property <string> search: "SEARCH";
+    in property <string> add: "ADD";
+    in property <string> purge: "PURGE";
+    in property <string> save: "SAVE";
+    in property <string> cancel: "CANCEL";
+    in property <string> import-hint: "ONE PER LINE:  TITLE | URL";
+    in property <string> cpu-cores: "CPU CORES";
+    in property <string> top-mem: "TOP MEMORY USERS";
+    in property <string> clean-ram: "CLEAN RAM";
+    in property <string> diag: "DIAGNOSE";
+    in property <string> lite-mode: "LITE MODE  (LOW-END PHONES)";
+    in property <string> refresh-every: "REFRESH EVERY";
+    in property <string> language: "LANGUAGE";
+    in property <string> about: "ABOUT";
+    in property <string> history-title: "DOWNLOAD HISTORY (MBPS)";
+    in property <string> chart: "CHART";
+    in property <string> list: "LIST";
+    in property <string> csv: "CSV";
+    in property <string> report: "ISP REPORT";
+    in property <string> plan: "ISP PLAN (MBPS)";
+    in property <string> none: "NONE";
+    in property <string> dns-compare: "DNS";
+    in property <string> ip-info: "MY IP";
+    in property <string> port-check: "PORT";
+    in property <string> host: "HOST";
+}
+
+// One ledger line on ruled paper. Tap the row = real speed test of that server; tap the mark = favourite.
+component LedgerRow inherits Rectangle {
+    in property <Row> r;
+    callback tapped(string);
+    callback star(string);
+    height: 52px;
+    background: Theme.paper;
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.paper-line; }
+    TouchArea { clicked => { root.tapped(root.r.url); } }
+    HorizontalLayout {
+        padding-left: 8px; padding-right: 10px; spacing: 4px;
+        Text {
+            width: 26px;
+            text: r.rank > 0 ? (r.rank == 1 ? "1ST" : (r.rank == 2 ? "2ND" : "3RD")) : r.n;
+            color: r.rank > 0 ? Theme.red : Theme.ink-soft;
+            font-family: Theme.mono; font-size: 10px; font-weight: 700; vertical-alignment: center;
+        }
+        Rectangle {
+            width: 28px;
+            Text { text: r.fav ? "*" : "+"; color: r.fav ? Theme.red : Theme.chrome; font-family: Theme.mono; font-size: 20px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            TouchArea { clicked => { root.star(root.r.url); } }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1; alignment: center; spacing: 2px;
+            Text { text: r.title; color: Theme.ink; font-family: Theme.mono; font-size: 12px; font-weight: 700; overflow: elide; }
+            if r.host != "": Text { text: r.host; color: Theme.ink-soft; font-family: Theme.mono; font-size: 9px; overflow: elide; }
+        }
+        VerticalLayout {
+            width: 62px; alignment: center; spacing: 4px;
+            Text { text: r.scanned && r.online ? r.ms + " MS" : "---"; color: r.online ? Theme.ink : Theme.ink-soft; font-family: Theme.mono; font-size: 12px; font-weight: 700; horizontal-alignment: right; }
+            if r.scanned: HorizontalLayout { alignment: end; Stamp { text: r.online ? Strings.online : Strings.offline; tone: r.online ? Theme.blue : Theme.red; } }
+        }
+    }
+}
+
+// Typed meter:  RAM  [######......]  42%
+component Meter inherits Rectangle {
+    in property <string> label;
+    in property <float> pct; // 0..100
+    in property <string> text;
+    in property <color> tone: Theme.blue;
+    height: 38px;
+    VerticalLayout {
+        spacing: 4px; alignment: center;
+        HorizontalLayout {
+            Text { text: root.label; color: Theme.ink-soft; font-size: 10px; font-weight: 700; letter-spacing: Theme.bn ? 0px : 1px; horizontal-stretch: 1; }
+            Text { text: root.text; color: Theme.ink; font-size: 11px; font-weight: 700; horizontal-alignment: right; }
+        }
+        Rectangle {
+            height: 9px; background: Theme.paper-line; border-radius: 2px; clip: true;
+            Rectangle {
+                x: 0px; width: parent.width * (root.pct < 0 ? 0 : (root.pct > 100 ? 1 : root.pct / 100)); background: root.tone; border-radius: 2px;
+            }
+        }
+    }
+}
+
+component PaperCard inherits Rectangle {
+    background: Theme.paper; border-radius: 3px;
+    border-width: 1px; border-color: Theme.paper-line;
 }
 
 export component MainWindow inherits Window {
-    title: "NetBoost";
-    preferred-width: 420px;
-    preferred-height: 790px;
-    min-width: 310px;
-    min-height: 420px;
-    background: Ink.casing;
-    default-font-family: root.bangla ? "Noto Sans Bengali" : "Liberation Mono";
-    in-out property <int> page: 0;
-    in-out property <bool> lite;
-    in-out property <bool> bangla;
-    in property <string> meter-down: "—";
-    in property <string> meter-up: "—";
-    in property <string> meter-note: @tr("WAITING FOR DEVICE COUNTERS");
-    in property <string> usage: "—";
-    in property <string> normal: @tr("RUN A TEST TO RECORD A RESULT.");
-    in property <string> bdix: @tr("SCAN BDIX AND MEASURE A SERVER TO COMPARE.");
-    in property <[float]> trend;
-    in property <string> history: @tr("NO SPEED TESTS RECORDED.");
-    in property <string> status: @tr("STARTING");
-    in property <string> tools: @tr("READING DEVICE INFORMATION");
-    in property <string> diagnosis;
-    in property <string> app-usage;
-    in property <string> scan-label: @tr("READY");
-    in property <float> progress;
-    in property <bool> busy;
-    in property <[ServerRow]> servers;
-    in-out property <int> scope: 0;
-    in-out property <string> query;
-    in-out property <bool> custom-tv;
-    in property <string> selected-name;
-    in property <string> selected-url;
-    in property <bool> selected-favorite;
-    in property <bool> selected-tv;
-    in-out property <string> custom-download;
-    in-out property <string> custom-upload;
-    in-out property <string> isp-plan;
-    in-out property <string> data-limit;
-    in-out property <string> list-url;
-    in-out property <string> list-key;
-    in-out property <bool> meter-notification;
-    in-out property <bool> scheduled-test;
-    in-out property <string> schedule-hours: "6";
-    in-out property <int> interval: 1;
-    in-out property <bool> mbps;
+    // pages: 0 home, 1 speed, 2 bdix, 3 tools, 4 settings, 5 diagnostics
+    in-out property <int> page: 2;
 
-    in-out property <string> cloud-token;
-    in-out property <string> isp-name;
-    in-out property <string> alert-percent;
-    property <int> history-days: 30;
-    property <string> isp-filter;
-    property <string> mode-filter;
-    property <string> network-filter;
-    property <bool> confirm-offline;
-    property <bool> confirm-cache;
-    in-out property <bool> sound;
-    in-out property <bool> haptic;
-    in-out property <string> low-ram;
-    in property <[float]> ram;
-    in property <string> ram-label;
-    in property <string> cpu;
-    callback history-filter(int,string,string,string);
-    callback document(string);
-    callback server-history(string);
-    callback offline(bool);
-    callback restore-hidden();
-    callback scan();
-    callback cancel();
-    callback speed(bool);
-    callback filter(string, int);
-    callback select-server(string);
-    callback sample-server();
-    callback favorite-server();
-    callback play-server();
-    callback add-server(string, bool);
-    callback refresh-tools();
-    callback refresh-app-usage(int);
-    in property <string> transport-usage;
-    callback transport-days();
-    callback date-usage(string,string);
-    callback usage-access();
-    callback clear-cache();
-    callback shared-storage();
-    in property <[string]> recent;
-    in-out property <string> packages;
-    callback pick-app(string);
-    callback recent-apps();
-    callback public-network();
-    callback wifi-scan();
-    callback meter-notification-changed(bool);
-    callback schedule-changed(bool);
-    callback dns(string);
-    callback tcp(string);
-    callback app-info(string);
-    callback clean-app(string);
-    callback protect-apps(string, bool);
-    callback trace(string);
-    callback save();
-    callback export-history();
-    callback export-report();
-    callback update-list(string, string);
+    // --- bdix ---
+    in property <float> progress: 0;
+    in property <string> dial-big: Strings.go;
+    in property <string> dial-small: Strings.tap-scan;
+    in property <int> online: 0;
+    in property <int> offline: 0;
+    in property <int> server-count: 0;
+    in property <string> avg-ms: "-";
+    in property <string> fastest: "-";
+    in property <[Row]> rows;
+    in-out property <int> status-filter: 0; // 0 all, 1 online, 2 offline, 3 favourites
+    in-out property <int> type-filter: 0;   // 0 all, 1 media, 2 tv
+    in-out property <string> query: "";
+    in property <string> purge-label: "";
+    in-out property <bool> adding: false;
+    in-out property <string> add-text: "";
+    in-out property <bool> add-tv: false;
+    in property <string> add-msg: "";
+    callback start-scan();
+    callback filter-changed();
+    callback row-tapped(string);
+    callback toggle-fav(string);
+    callback purge-offline();
+    callback import-servers(string, bool);
+
+    // --- home ---
+    in property <string> live-down: "0 B/s";
+    in property <string> live-up: "0 B/s";
+    in property <float> ram-pct: 0;
+    in property <string> ram-text: "-";
+    in property <float> cpu-pct: 0;
+    in property <string> cpu-text: "-";
+    in property <float> disk-pct: 0;
+    in property <string> disk-text: "-";
+    in property <string> batt-text: "n/a";
+    in property <float> batt-pct: 0;
+
+    // --- speed ---
+    in property <float> speed-progress: 0;
+    in property <string> speed-big: Strings.go;
+    in property <string> speed-small: Strings.tap-test;
+    in property <string> sp-ping: "-";
+    in property <string> sp-jitter: "-";
+    in property <string> sp-down: "-";
+    in property <string> sp-up: "-";
+    in property <string> sp-loss: "-";
+    in property <string> chart-path: "";
+    in property <string> chart-note: "";
+    in property <string> speed-alert: "";
+    in-out property <int> hist-view: 0; // 0 chart, 1 list
+    in property <[HistRow]> hist-rows;
+    in property <string> insights: "";
+    callback start-speed();
+    callback export-csv();
+    callback make-report();
+
+    // --- tools ---
+    in property <[CoreRow]> cores;
+    in property <[ProcRow]> procs;
+    in property <string> clean-msg: "";
+    callback clean-ram();
+
+    // --- diagnostics ---
+    in-out property <string> diag-host: "8.8.8.8";
+    in property <string> diag-out: "";
+    in property <bool> diag-busy: false;
+    callback run-diag(int, string);
+
+    // --- settings ---
+    in-out property <int> refresh-secs: 1;
+    in-out property <int> plan-mbps: 0;
+    in-out property <string> lang: "en";
+    in property <string> about: "";
+    callback settings-changed();
+
+    width: 390px; height: 844px;
+    background: Theme.casing;
+    default-font-family: Theme.mono;
 
     VerticalLayout {
-        padding: 12px;
-        spacing: 9px;
+        padding: 14px; spacing: 10px;
+
+        // paper header
         Rectangle {
-            height: 64px;
-            background: Ink.shade;
-            border-radius: 8px;
+            height: 52px; background: Theme.paper; border-radius: 3px;
+            border-width: 1px; border-color: Theme.paper-line;
             VerticalLayout {
-                padding-left: 12px;
-                padding-right: 12px;
-                spacing: 2px;
-                alignment: center;
+                alignment: center; spacing: 1px;
+                Text { text: "N E T B O O S T"; color: Theme.ink; font-weight: 700; font-size: 17px; horizontal-alignment: center; }
                 Text {
-                    text: "NETBOOST";
-                    color: Ink.text;
-                    font-size: 26px;
-                    font-weight: 700;
-                }
-                Label { text: @tr("NETWORK METER & DIAGNOSTICS"); color: Ink.soft; }
-            }
-        }
-
-        if root.page == 0: ScrollView {
-            VerticalLayout {
-                width: parent.width;
-                spacing: 10px;
-                Paper {
-                    min-height: 153px;
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 6px;
-                        Label { text: @tr("LIVE TRAFFIC"); color: Ink.soft; }
-                        Text { text: root.meter-down; font-size: 28px; color: Ink.blue; }
-                        Text { text: root.meter-up; font-size: 24px; color: Ink.red; }
-                        Label { text: root.meter-note; color: Ink.soft; }
-                    }
-                }
-                Paper {
-                    min-height: 158px;
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 6px;
-                        Heading { text: @tr("DATA USAGE"); }
-                        Rectangle { height: 1px; background: Ink.rule; }
-                        Label { text: root.usage; }
-                        KeyCap { label: @tr("LOAD WI-FI / MOBILE TOTALS"); lite: root.lite; tapped => {root.transport-days();} }
-                        Label { text: root.transport-usage; }
-                        Label { text: @tr("Traffic observed while NetBoost is active."); color: Ink.soft; }
-                    }
-                }
-                HorizontalLayout {
-                    spacing: 8px;
-                    KeyCap { label: @tr("SPEED TEST"); lite: root.lite; tapped => { root.page = 1; } }
-                    KeyCap { label: @tr("BDIX CHECKER"); lite: root.lite; tapped => { root.page = 2; } }
+                    text: (root.page == 0 ? Strings.sub-home : (root.page == 1 ? Strings.sub-speed : (root.page == 2 ? Strings.sub-bdix : (root.page == 3 ? Strings.sub-tools : (root.page == 4 ? Strings.sub-set : Strings.sub-diag))))) + "  -  EST. 1974" + (root.page == 2 ? "  -  NO. " + root.server-count : "");
+                    color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 1px; horizontal-alignment: center;
                 }
             }
         }
 
-        if root.page == 1: ScrollView {
-            VerticalLayout {
-                width: parent.width;
-                spacing: 9px;
-                HorizontalLayout {
-                    spacing: 6px;
-                    KeyCap { label: @tr("START TEST"); lite: root.lite; tapped => { root.speed(false); } }
-                    KeyCap { label: @tr("COMPARE BDIX"); lite: root.lite; tapped => { root.speed(true); } }
-                    KeyCap { label: @tr("STOP"); lite: root.lite; tapped => { root.cancel(); } }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("INTERNATIONAL"); }
-                        Rectangle { height: 1px; background: Ink.rule; }
-                        Label { text: root.normal; }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("BDIX"); }
-                        Rectangle { height: 1px; background: Ink.rule; }
-                        Label { text: root.bdix; }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("TEST HISTORY"); }
-                        HorizontalLayout {
-                            spacing: 4px;
-                            KeyCap { label: root.history-days == 30 ? @tr("30 DAYS") : root.history-days == 7 ? @tr("7 DAYS") : @tr("ALL TIME"); lite: root.lite; tapped => {
-                                root.history-days = root.history-days == 30 ? 7 : root.history-days == 7 ? 0 : 30;
-                                root.history-filter(root.history-days,root.mode-filter,root.network-filter,root.isp-filter);
-                            } }
-                            KeyCap { label: root.mode-filter == "" ? @tr("ALL MODES") : root.mode-filter == "normal" ? @tr("NORMAL") : @tr("BDIX"); lite: root.lite; tapped => {
-                                root.mode-filter = root.mode-filter == "" ? "normal" : root.mode-filter == "normal" ? "bdix" : "";
-                                root.history-filter(root.history-days,root.mode-filter,root.network-filter,root.isp-filter);
-                            } }
-                            KeyCap { label: root.network-filter == "" ? @tr("NETWORKS") : root.network-filter == "WI-FI" ? @tr("WI-FI") : @tr("MOBILE"); lite: root.lite; tapped => {
-                                root.network-filter = root.network-filter == "" ? "WI-FI" : root.network-filter == "WI-FI" ? "CELLULAR" : "";
-                                root.history-filter(root.history-days,root.mode-filter,root.network-filter,root.isp-filter);
-                            } }
+        // ================= HOME =================
+        if root.page == 0: VerticalLayout {
+            spacing: 10px; vertical-stretch: 1;
+            PaperCard {
+                height: 120px;
+                VerticalLayout {
+                    padding: 14px; spacing: 8px; alignment: center;
+                    Text { text: Strings.live-traffic; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            Text { text: Strings.down; color: Theme.blue; font-size: 10px; font-weight: 700; }
+                            Text { text: root.live-down; color: Theme.ink; font-size: 20px; font-weight: 700; overflow: elide; }
                         }
-                        LineEdit { text <=> root.isp-filter; placeholder-text: @tr("Filter by ISP name"); edited => {root.history-filter(root.history-days,root.mode-filter,root.network-filter,self.text);} }
-                        KeyCap { label: @tr("SHARE LATEST RECEIPT"); lite: root.lite; tapped => {root.document("receipt");} }
-                        if root.trend.length > 0: Rectangle {
-                            height: 68px;
-                            background: Ink.paper;
-                            for line[i] in 4: Rectangle {
-                                y: i * (parent.height - 1px) / 3;
-                                height: 1px;
-                                background: Ink.rule;
-                            }
-                            HorizontalLayout {
-                                spacing: 4px;
-                                for value in root.trend: Rectangle {
-                                    Rectangle {
-                                        height: parent.height * value;
-                                        y: parent.height - self.height;
-                                        background: Ink.blue;
-                                    }
-                                }
-                            }
+                        Rectangle { width: 1px; background: Theme.paper-line; }
+                        VerticalLayout {
+                            horizontal-stretch: 1; padding-left: 8px;
+                            Text { text: Strings.up; color: Theme.red; font-size: 10px; font-weight: 700; }
+                            Text { text: root.live-up; color: Theme.ink; font-size: 20px; font-weight: 700; overflow: elide; }
                         }
-                        Rectangle { height: 1px; background: Ink.rule; }
-                        Label { text: root.history; }
                     }
                 }
             }
-        }
-
-        if root.page == 2: VerticalLayout {
-            spacing: 6px;
-            HorizontalLayout {
-                spacing: 7px;
-                ScanDial {
-                    label: root.busy ? @tr("STOP") : @tr("SCAN SERVERS");
-                    progress: root.progress;
-                    lite: root.lite;
-                    busy: root.busy;
-                    tapped => {
-                        if (root.busy) { root.cancel(); } else { root.scan(); }
-                    }
+            PaperCard {
+                height: 236px;
+                VerticalLayout {
+                    padding: 14px; spacing: 10px; alignment: center;
+                    Text { text: Strings.device-status; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; }
+                    Meter { label: Strings.ram; pct: root.ram-pct; text: root.ram-text; }
+                    Meter { label: Strings.cpu; pct: root.cpu-pct; text: root.cpu-text; tone: Theme.red; }
+                    Meter { label: Strings.storage; pct: root.disk-pct; text: root.disk-text; tone: Theme.ink-soft; }
+                    Meter { label: Strings.battery; pct: root.batt-pct; text: root.batt-text; tone: #4B7F52; }
                 }
-                Label { text: root.scan-label; vertical-alignment: center; }
             }
             Rectangle {
-                height: 5px;
-                border-radius: 2px;
-                background: Ink.rule;
-                Rectangle { width: parent.width * root.progress; height: parent.height; border-radius: 2px; background: Ink.blue; }
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 8px; alignment: center;
+                    Text { text: Strings.quick-keys; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; horizontal-alignment: center; }
+                    HorizontalLayout {
+                        spacing: 10px; height: 56px;
+                        KeyCap { label: Strings.speed-test; font: 10px; clicked => { root.page = 1; } }
+                        KeyCap { label: Strings.bdix-scan; font: 10px; clicked => { root.page = 2; } }
+                    }
+                }
             }
-            LineEdit {
-                text <=> root.query;
-                placeholder-text: @tr("Search title or URL");
-                edited => { root.filter(root.query, root.scope); }
+        }
+
+        // ================= SPEED =================
+        if root.page == 1: VerticalLayout {
+            spacing: 10px; vertical-stretch: 1;
+            HorizontalLayout {
+                spacing: 14px; height: 168px;
+                Dial {
+                    progress: root.speed-progress; big: root.speed-big; small: root.speed-small;
+                    pressed => { root.start-speed(); }
+                }
+                PaperCard {
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        padding: 10px; spacing: 7px; alignment: center;
+                        Leader { label: Strings.ping; value: root.sp-ping; }
+                        Leader { label: Strings.jitter; value: root.sp-jitter; }
+                        Leader { label: Strings.loss; value: root.sp-loss; }
+                        Rectangle { height: 1px; background: Theme.paper-line; }
+                        Leader { label: Strings.down; value: root.sp-down; tone: Theme.blue; }
+                        Leader { label: Strings.up; value: root.sp-up; tone: Theme.red; }
+                    }
+                }
+            }
+            PaperCard {
+                vertical-stretch: 1; clip: true;
+                if root.hist-view == 0: Rectangle {
+                    width: parent.width; height: parent.height;
+                    for i in 12: Rectangle { x: 0px; y: parent.height * i / 12; width: parent.width; height: 1px; background: Theme.paper-line; }
+                    for i in 10: Rectangle { x: parent.width * i / 10; y: 0px; width: 1px; height: parent.height; background: Theme.paper-line; }
+                    Path {
+                        x: 14px; y: 30px; width: parent.width - 28px; height: parent.height - 60px;
+                        viewbox-width: 1000; viewbox-height: 1000;
+                        stroke: Theme.blue; stroke-width: 2.5px; fill: transparent;
+                        commands: root.chart-path;
+                    }
+                    Text { x: 14px; y: 10px; text: Strings.history-title; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 1px; font-weight: 700; }
+                }
+                if root.hist-view == 1: Rectangle {
+                    width: parent.width; height: parent.height;
+                    Text { x: 12px; y: 8px; width: parent.width - 24px; height: 72px; text: root.insights; color: Theme.ink; font-size: 10px; wrap: word-wrap; vertical-alignment: top; }
+                    Rectangle { x: 0px; y: 80px; width: parent.width; height: 1px; background: Theme.paper-line; }
+                    Flickable {
+                        x: 0px; y: 82px; width: parent.width; height: parent.height - 82px;
+                        content-height: root.hist-rows.length * 22px;
+                        for h[i] in root.hist-rows: Rectangle {
+                            y: i * 22px; height: 22px; width: parent.width;
+                            HorizontalLayout {
+                                padding-left: 12px; padding-right: 12px; spacing: 6px;
+                                Text { text: h.when; color: Theme.ink-soft; font-size: 10px; vertical-alignment: center; horizontal-stretch: 1; }
+                                Text { text: h.down; color: Theme.blue; font-size: 10px; font-weight: 700; width: 52px; horizontal-alignment: right; vertical-alignment: center; }
+                                Text { text: h.up; color: Theme.red; font-size: 10px; width: 46px; horizontal-alignment: right; vertical-alignment: center; }
+                                Text { text: h.ping; color: Theme.ink-soft; font-size: 10px; width: 36px; horizontal-alignment: right; vertical-alignment: center; }
+                            }
+                        }
+                    }
+                }
+                Text { x: 14px; y: parent.height - 22px; width: parent.width - 28px; text: root.chart-note; color: Theme.ink-soft; font-size: 9px; overflow: elide; }
+                if root.speed-alert != "": Text { x: 14px; y: parent.height - 38px; width: parent.width - 28px; text: root.speed-alert; color: Theme.red; font-size: 10px; font-weight: 700; overflow: elide; }
             }
             HorizontalLayout {
-                spacing: 3px;
-                KeyCap { label: @tr("ALL"); lite: root.lite; active: root.scope == 0; tapped => { root.scope = 0; root.filter(root.query, 0); } }
-                KeyCap { label: @tr("ONLINE"); lite: root.lite; active: root.scope == 1; tapped => { root.scope = 1; root.filter(root.query, 1); } }
-                KeyCap { label: @tr("OFFLINE"); lite: root.lite; active: root.scope == 2; tapped => { root.scope = 2; root.filter(root.query, 2); } }
-                KeyCap { label: @tr("MEDIA"); lite: root.lite; active: root.scope == 3; tapped => { root.scope = 3; root.filter(root.query, 3); } }
-                KeyCap { label: @tr("LIVE TV"); lite: root.lite; active: root.scope == 4; tapped => { root.scope = 4; root.filter(root.query, 4); } }
-                KeyCap { label: "★"; lite: root.lite; active: root.scope == 5; tapped => { root.scope = 5; root.filter(root.query, 5); } }
+                spacing: 6px; height: 40px;
+                KeyCap { label: Strings.chart; font: 9px; active: root.hist-view == 0; clicked => { root.hist-view = 0; } }
+                KeyCap { label: Strings.list; font: 9px; active: root.hist-view == 1; clicked => { root.hist-view = 1; } }
+                KeyCap { label: Strings.csv; font: 9px; clicked => { root.export-csv(); } }
+                KeyCap { label: Strings.report; font: 9px; clicked => { root.make-report(); } }
             }
-            ListView {
-                vertical-stretch: 1;
-                for row in root.servers: Rectangle {
-                    height: 55px;
-                    background: row.url == root.selected-url ? Ink.shade : Ink.paper;
+        }
+
+        // ================= BDIX =================
+        if root.page == 2: VerticalLayout {
+            spacing: 8px; vertical-stretch: 1;
+            HorizontalLayout {
+                spacing: 14px; height: 168px;
+                Dial {
+                    progress: root.progress; big: root.dial-big; small: root.dial-small;
+                    pressed => { root.start-scan(); }
+                }
+                PaperCard {
+                    horizontal-stretch: 1;
                     VerticalLayout {
-                        padding-left: 8px;
-                        padding-right: 8px;
-                        spacing: 3px;
-                        alignment: center;
-                        HorizontalLayout {
-                            spacing: 6px;
-                            Text { text: (row.favorite ? "★ " : "") + row.title; overflow: elide; color: Ink.text; font-size: 13px; }
-                            Text {
-                                text: row.state == 1 ? @tr("ONLINE") : row.state == 2 ? @tr("OFFLINE") : @tr("UNTESTED");
-                                color: row.state == 1 ? Ink.blue : row.state == 2 ? Ink.red : Ink.soft;
-                                horizontal-alignment: right;
-                                font-size: 11px;
-                                min-width: 57px;
-                            }
-                        }
-                        Text { text: row.note; font-size: 10px; color: Ink.soft; overflow: elide; }
+                        padding: 10px; spacing: 7px; alignment: center;
+                        Leader { label: Strings.online; value: root.online; tone: Theme.blue; }
+                        Leader { label: Strings.offline; value: root.offline; tone: Theme.red; }
+                        Leader { label: Strings.avg-ms; value: root.avg-ms; }
+                        Rectangle { height: 1px; background: Theme.paper-line; }
+                        Text { text: Strings.fastest; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 1px; }
+                        Text { text: root.fastest; color: Theme.ink; font-size: 11px; font-weight: 700; overflow: elide; }
                     }
-                    Rectangle { y: parent.height - 1px; height: 1px; background: Ink.rule; }
-                    TouchArea { clicked => { root.select-server(row.url); } }
                 }
             }
-            if root.selected-url != "": Paper {
+            HorizontalLayout {
+                spacing: 4px; height: 40px;
+                KeyCap { label: Strings.all; font: 8px; active: root.status-filter == 0; clicked => { root.status-filter = 0; root.filter-changed(); } }
+                KeyCap { label: Strings.online; font: 8px; ink: Theme.blue; active: root.status-filter == 1; clicked => { root.status-filter = 1; root.filter-changed(); } }
+                KeyCap { label: Strings.offline; font: 8px; ink: Theme.red; active: root.status-filter == 2; clicked => { root.status-filter = 2; root.filter-changed(); } }
+                KeyCap { label: Strings.fav; font: 8px; ink: Theme.red; active: root.status-filter == 3; clicked => { root.status-filter = 3; root.filter-changed(); } }
+                KeyCap { label: Strings.media; font: 8px; active: root.type-filter == 1; clicked => { root.type-filter = root.type-filter == 1 ? 0 : 1; root.filter-changed(); } }
+                KeyCap { label: Strings.tv; font: 8px; active: root.type-filter == 2; clicked => { root.type-filter = root.type-filter == 2 ? 0 : 2; root.filter-changed(); } }
+            }
+            HorizontalLayout {
+                spacing: 6px; height: 36px;
+                PaperCard {
+                    horizontal-stretch: 1;
+                    Text { x: 10px; width: parent.width - 20px; height: parent.height; visible: root.query == ""; text: Strings.search; color: Theme.chrome; font-size: 12px; vertical-alignment: center; }
+                    TextInput {
+                        x: 10px; width: parent.width - 20px; height: parent.height;
+                        text <=> root.query; single-line: true; font-family: Theme.mono; font-size: 12px; color: Theme.ink;
+                        vertical-alignment: center;
+                        edited => { root.filter-changed(); }
+                    }
+                }
+                KeyCap { label: Strings.add; font: 9px; width: 64px; clicked => { root.adding = true; } }
+                KeyCap { label: root.purge-label == "" ? Strings.purge : root.purge-label; font: 8px; width: 92px; ink: Theme.red; clicked => { root.purge-offline(); } }
+            }
+            PaperCard {
+                vertical-stretch: 1; clip: true;
+                fl := Flickable {
+                    content-height: root.rows.length * 52px;
+                    // only rows inside the visible window are instantiated (smooth on weak phones)
+                    for r[i] in root.rows: Rectangle {
+                        y: i * 52px; width: fl.width; height: 52px;
+                        if (i + 1) * 52px > -fl.content-y && i * 52px < -fl.content-y + fl.height: LedgerRow {
+                            width: parent.width; r: r;
+                            tapped(u) => { root.row-tapped(u); }
+                            star(u) => { root.toggle-fav(u); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ================= TOOLS =================
+        if root.page == 3: VerticalLayout {
+            spacing: 10px; vertical-stretch: 1;
+            PaperCard {
+                height: 36px + root.cores.length * 30px;
                 VerticalLayout {
-                    padding: 6px;
-                    spacing: 3px;
-                    Text { text: root.selected-name; overflow: elide; color: Ink.text; font-size: 12px; }
-                    HorizontalLayout {
-                        spacing: 5px;
-                        KeyCap { label: @tr("SAMPLE"); lite: root.lite; tapped => { root.sample-server(); } }
-                        KeyCap { label: root.selected-favorite ? @tr("UNSTAR") : @tr("STAR"); lite: root.lite; tapped => { root.favorite-server(); } }
-                        KeyCap { label: @tr("TREND"); lite: root.lite; tapped => { root.server-history(root.selected-url); } }
-                        if root.selected-tv: KeyCap { label: @tr("PLAY"); lite: root.lite; tapped => { root.play-server(); } }
-                    }
+                    padding: 14px; spacing: 0px;
+                    Text { text: Strings.cpu-cores; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; height: 18px; }
+                    for c in root.cores: Meter { height: 30px; label: c.label; pct: c.pct; text: c.text; tone: Theme.red; }
                 }
             }
-        }
-
-        if root.page == 3: ScrollView {
-            VerticalLayout {
-                width: parent.width;
-                spacing: 9px;
-                Paper {
+            PaperCard {
+                vertical-stretch: 1; min-height: 120px; clip: true;
+                Text { x: 12px; y: 0px; height: 26px; text: Strings.top-mem; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; vertical-alignment: center; }
+                Flickable {
+                    x: 0px; y: 26px; width: parent.width; height: parent.height - 26px;
+                    content-height: root.procs.length * 30px;
                     VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("DEVICE"); }
-                        Label { text: root.ram-label; }
-                        if root.ram.length > 0: Rectangle {
-                            height: 34px;
-                            HorizontalLayout { spacing: 1px; for sample in root.ram: Rectangle {
-                                Rectangle { height: parent.height * sample; y: parent.height - self.height; background: Ink.blue; }
-                            } }
-                        }
-                        Label { text: root.cpu; }
-                        Label { text: root.tools; }
-                        HorizontalLayout {
-                            spacing: 5px;
-                            KeyCap { label: @tr("REFRESH"); lite: root.lite; tapped => { root.refresh-tools(); } }
-                            KeyCap { label: @tr("APP USAGE"); lite: root.lite; tapped => { root.refresh-app-usage(1); } }
-                            KeyCap { label: @tr("7 DAYS"); lite: root.lite; tapped => { root.refresh-app-usage(7); } }
-                            KeyCap { label: @tr("30 DAYS"); lite: root.lite; tapped => { root.refresh-app-usage(30); } }
-                            KeyCap { label: @tr("GRANT ACCESS"); lite: root.lite; tapped => { root.usage-access(); } }
-                        }
-                        Label { text: @tr("Enable Usage Access to view Wi-Fi and mobile totals for the selected dates."); color: Ink.soft; }
-                        HorizontalLayout {
-                            from-date := LineEdit { placeholder-text: @tr("From YYYY-MM-DD"); }
-                            until-date := LineEdit { placeholder-text: @tr("To YYYY-MM-DD"); }
-                            KeyCap { label: @tr("APPLY"); lite: root.lite; tapped => {root.date-usage(from-date.text,until-date.text);} }
-                        }
-                        Label { text: root.app-usage; }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("STORAGE CLEANUP"); }
-                        Label { text: @tr("Removes regular files in NetBoost’s private cache folder only."); }
-                        HorizontalLayout {
-                            KeyCap { label: root.confirm-cache ? @tr("CONFIRM CLEAR") : @tr("CLEAR APP CACHE"); lite: root.lite; tapped => {
-                                if (root.confirm-cache) {root.clear-cache();} root.confirm-cache = !root.confirm-cache;
-                            } }
-                            if root.confirm-cache: KeyCap { label: @tr("CANCEL"); lite: root.lite; tapped => { root.confirm-cache=false; } }
-                        }
-                        KeyCap { label: @tr("BROWSE STORAGE FOLDER"); lite: root.lite; tapped => { root.shared-storage(); } }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("NETWORK DIAGNOSTICS"); }
-                        KeyCap { label: @tr("PUBLIC IP / ASN VIA IPINFO"); lite: root.lite; tapped => {root.public-network();} }
-                        host := LineEdit { placeholder-text: @tr("Hostname or HTTP(S) URL"); }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            KeyCap { label: @tr("COMPARE DNS"); lite: root.lite; tapped => { root.dns(host.text); } }
-                            KeyCap { label: @tr("TCP CHECK"); lite: root.lite; tapped => { root.tcp(host.text); } }
-                        }
-                        KeyCap { label: @tr("TRACE ROUTE"); lite: root.lite; tapped => { root.trace(host.text); } }
-                        Label { text: root.diagnosis; }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("WI-FI ANALYZER"); }
-                        Label { text: @tr("Scan results require location permission and may be cached by Android."); }
-                        KeyCap { label: @tr("SCAN WI-FI"); lite: root.lite; tapped => { root.wifi-scan(); } }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 7px;
-                        Heading { text: @tr("ANDROID APP CONTROL"); }
-                        Label { text: @tr("Force stop is performed on the selected app’s Android settings screen."); }
-                        KeyCap { label: @tr("RECENT APPS BY FOREGROUND TIME"); lite: root.lite; tapped => {root.recent-apps();} }
-                        if root.recent.length > 0: ListView {
-                            height: 146px;
-                            for pkg in root.recent: HorizontalLayout {
-                                height: 42px;
-                                KeyCap { label: pkg; lite: root.lite; tapped => {root.pick-app(pkg);} }
-                                KeyCap { label: @tr("APP INFO"); lite: root.lite; tapped => {root.app-info(pkg);} }
+                        for p in root.procs: Rectangle {
+                            height: 30px;
+                            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.paper-line; }
+                            HorizontalLayout {
+                                padding-left: 12px; padding-right: 12px; spacing: 8px;
+                                Text { text: p.name; color: Theme.ink; font-size: 11px; font-weight: 700; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; }
+                                Text { text: p.mem; color: Theme.ink-soft; font-size: 11px; vertical-alignment: center; horizontal-alignment: right; }
                             }
                         }
-                        package-name := LineEdit { text <=> root.packages; placeholder-text: @tr("Package names, separated by commas"); }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            KeyCap { label: @tr("OPEN APP INFO"); lite: root.lite; tapped => { root.app-info(package-name.text); } }
-                            KeyCap { label: @tr("CLEAN CACHED APP"); lite: root.lite; tapped => { root.clean-app(package-name.text); } }
-                        }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            KeyCap { label: @tr("PROTECT PACKAGES"); lite: root.lite; tapped => { root.protect-apps(package-name.text, true); } }
-                            KeyCap { label: @tr("REMOVE PROTECTION"); lite: root.lite; tapped => { root.protect-apps(package-name.text, false); } }
-                        }
                     }
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px; height: 56px;
+                KeyCap { label: Strings.clean-ram; font: 9px; width: 120px; clicked => { root.clean-ram(); } }
+                PaperCard {
+                    horizontal-stretch: 1;
+                    Text { x: 6px; width: parent.width - 12px; height: parent.height; text: root.clean-msg; color: Theme.ink; font-size: 10px; font-weight: 700; wrap: word-wrap; vertical-alignment: center; horizontal-alignment: center; }
+                }
+                KeyCap { label: Strings.diag; font: 9px; width: 96px; clicked => { root.page = 5; } }
+            }
+        }
+
+        // ================= SETTINGS =================
+        if root.page == 4: VerticalLayout {
+            spacing: 10px; vertical-stretch: 1;
+            PaperCard {
+                height: 96px;
+                VerticalLayout {
+                    padding: 12px; spacing: 8px; alignment: center;
+                    Text { text: Strings.lite-mode; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; }
+                    HorizontalLayout {
+                        spacing: 8px; height: 38px;
+                        KeyCap { label: "OFF"; font: 10px; active: !Theme.lite; clicked => { Theme.lite = false; root.settings-changed(); } }
+                        KeyCap { label: "ON"; font: 10px; active: Theme.lite; clicked => { Theme.lite = true; root.settings-changed(); } }
+                    }
+                }
+            }
+            PaperCard {
+                height: 96px;
+                VerticalLayout {
+                    padding: 12px; spacing: 8px; alignment: center;
+                    Text { text: Strings.language; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; }
+                    HorizontalLayout {
+                        spacing: 8px; height: 38px;
+                        KeyCap { label: "ENGLISH"; font: 10px; active: root.lang == "en"; clicked => { root.lang = "en"; root.settings-changed(); } }
+                        KeyCap { label: "বাংলা"; font: 11px; active: root.lang == "bn"; clicked => { root.lang = "bn"; root.settings-changed(); } }
+                    }
+                }
+            }
+            PaperCard {
+                height: 96px;
+                VerticalLayout {
+                    padding: 12px; spacing: 8px; alignment: center;
+                    Text { text: Strings.refresh-every; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; }
+                    HorizontalLayout {
+                        spacing: 8px; height: 38px;
+                        KeyCap { label: "1 SEC"; font: 10px; active: root.refresh-secs == 1; clicked => { root.refresh-secs = 1; root.settings-changed(); } }
+                        KeyCap { label: "2 SEC"; font: 10px; active: root.refresh-secs == 2; clicked => { root.refresh-secs = 2; root.settings-changed(); } }
+                        KeyCap { label: "5 SEC"; font: 10px; active: root.refresh-secs == 5; clicked => { root.refresh-secs = 5; root.settings-changed(); } }
+                    }
+                }
+            }
+            PaperCard {
+                height: 96px;
+                VerticalLayout {
+                    padding: 12px; spacing: 8px; alignment: center;
+                    Text { text: Strings.plan; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; }
+                    HorizontalLayout {
+                        spacing: 4px; height: 38px;
+                        KeyCap { label: Strings.none; font: 8px; active: root.plan-mbps == 0; clicked => { root.plan-mbps = 0; root.settings-changed(); } }
+                        KeyCap { label: "10"; font: 9px; active: root.plan-mbps == 10; clicked => { root.plan-mbps = 10; root.settings-changed(); } }
+                        KeyCap { label: "20"; font: 9px; active: root.plan-mbps == 20; clicked => { root.plan-mbps = 20; root.settings-changed(); } }
+                        KeyCap { label: "30"; font: 9px; active: root.plan-mbps == 30; clicked => { root.plan-mbps = 30; root.settings-changed(); } }
+                        KeyCap { label: "50"; font: 9px; active: root.plan-mbps == 50; clicked => { root.plan-mbps = 50; root.settings-changed(); } }
+                        KeyCap { label: "100"; font: 9px; active: root.plan-mbps == 100; clicked => { root.plan-mbps = 100; root.settings-changed(); } }
+                    }
+                }
+            }
+            PaperCard {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 14px; spacing: 8px; alignment: start;
+                    Text { text: Strings.about; color: Theme.ink-soft; font-size: 9px; letter-spacing: Theme.bn ? 0px : 2px; }
+                    Text { text: root.about; color: Theme.ink; font-size: 11px; wrap: word-wrap; vertical-alignment: top; }
                 }
             }
         }
 
-        if root.page == 4: ScrollView {
-            VerticalLayout {
-                width: parent.width;
-                spacing: 8px;
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 6px;
-                        Heading { text: @tr("SETTINGS"); }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            KeyCap { label: root.lite ? @tr("LITE ON") : @tr("LITE OFF"); lite: root.lite; tapped => { root.lite = !root.lite; root.save(); } }
-                            KeyCap { label: root.bangla ? "বাংলা" : "ENGLISH"; lite: root.lite; tapped => { root.bangla = !root.bangla; root.save(); } }
-                            KeyCap { label: root.mbps ? @tr("MBPS") : @tr("KB/S"); lite: root.lite; tapped => { root.mbps = !root.mbps; root.save(); } }
-                        }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            KeyCap { label: root.meter-notification ? @tr("TURN METER NOTIFICATION OFF") : @tr("TURN METER NOTIFICATION ON"); lite: root.lite; tapped => {
-                                root.meter-notification-changed(!root.meter-notification);
-                            } }
-                        }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            Label { text: @tr("METER INTERVAL"); vertical-alignment: center; }
-                            KeyCap { label: @tr("1 S"); lite: root.lite; active: root.interval == 1; tapped => { root.interval = 1; root.save(); } }
-                            KeyCap { label: @tr("3 S"); lite: root.lite; active: root.interval == 3; tapped => { root.interval = 3; root.save(); } }
-                            KeyCap { label: @tr("5 S"); lite: root.lite; active: root.interval == 5; tapped => { root.interval = 5; root.save(); } }
-                        }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 6px;
-                        Heading { text: @tr("SCHEDULED SPEED TEST"); }
-                        Label { text: @tr("On Android, background tests use unmetered networks."); }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            KeyCap { label: root.scheduled-test ? @tr("SCHEDULE ON") : @tr("SCHEDULE OFF"); lite: root.lite; tapped => {
-                                root.schedule-changed(!root.scheduled-test);
-                            } }
-                            LineEdit { text <=> root.schedule-hours; placeholder-text: @tr("Hours (1–168)"); }
-                        }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 6px;
-                        Heading { text: @tr("SPEED TEST ENDPOINTS"); }
-                        LineEdit { text <=> root.cloud-token; input-type: password; placeholder-text: @tr("Cloudflare measurement token (session only)"); }
-                        LineEdit { text <=> root.custom-download; placeholder-text: @tr("Download URLs separated by spaces (empty: Cloudflare)"); }
-                        LineEdit { text <=> root.custom-upload; placeholder-text: @tr("Byte-confirming upload URL"); }
-                        HorizontalLayout {
-                            KeyCap { label: root.sound ? @tr("SOUND ON") : @tr("SOUND OFF"); lite: root.lite; tapped => { root.sound=!root.sound; root.save(); } }
-                            KeyCap { label: root.haptic ? @tr("HAPTICS ON") : @tr("HAPTICS OFF"); lite: root.lite; tapped => { root.haptic=!root.haptic; root.save(); } }
-                        }
-                        LineEdit { text <=> root.low-ram; placeholder-text: @tr("Low RAM warning below MiB"); }
-                        LineEdit { text <=> root.isp-name; placeholder-text: @tr("ISP name for new tests"); }
-                        LineEdit { text <=> root.alert-percent; placeholder-text: @tr("Speed alert below % of ISP plan"); }
-                        LineEdit { text <=> root.isp-plan; placeholder-text: @tr("ISP package speed in Mbps"); }
-                        LineEdit { text <=> root.data-limit; placeholder-text: @tr("Daily warning limit in MB"); }
-                        KeyCap { label: @tr("SAVE"); lite: root.lite; tapped => { root.save(); } }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 6px;
-                        Heading { text: @tr("ADD BDIX SERVER"); }
-                        Label { text: @tr("Paste one URL or title | URL per line."); }
-                        HorizontalLayout {
-                            KeyCap { label: root.confirm-offline ? @tr("CONFIRM HIDE") : @tr("HIDE OFFLINE"); lite: root.lite; tapped => { root.offline(root.confirm-offline); root.confirm-offline = !root.confirm-offline; } }
-                            KeyCap { label: @tr("RESTORE HIDDEN"); lite: root.lite; tapped => { root.confirm-offline=false; root.restore-hidden(); } }
-                        }
-                        address := TextEdit { min-height: 86px; }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            KeyCap { label: root.custom-tv ? @tr("LIVE TV") : @tr("MEDIA"); lite: root.lite; tapped => { root.custom-tv = !root.custom-tv; } }
-                            KeyCap { label: @tr("ADD SERVER"); lite: root.lite; tapped => { root.add-server(address.text, root.custom-tv); } }
-                        }
-                    }
-                }
-                Paper {
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 6px;
-                        Heading { text: @tr("SIGNED BDIX LIST"); }
-                        LineEdit { text <=> root.list-url; placeholder-text: @tr("HTTPS list update URL"); }
-                        LineEdit { text <=> root.list-key; placeholder-text: @tr("Trusted Ed25519 public key (hex)"); }
-                        KeyCap { label: @tr("CHECK FOR UPDATE"); lite: root.lite; tapped => { root.update-list(root.list-url, root.list-key); } }
-                    }
-                }
-                KeyCap { label: @tr("EXPORT ISP REPORT PDF"); lite: root.lite; tapped => { root.export-report(); } }
+        // ================= DIAGNOSTICS =================
+        if root.page == 5: VerticalLayout {
+            spacing: 10px; vertical-stretch: 1;
+            PaperCard {
+                height: 56px;
                 HorizontalLayout {
-                    KeyCap { label: @tr("SAVE CSV"); lite: root.lite; tapped => { root.document("csv"); } }
-                    KeyCap { label: @tr("SAVE JSON"); lite: root.lite; tapped => { root.document("json"); } }
-                    KeyCap { label: @tr("IMPORT JSON"); lite: root.lite; tapped => { root.document("import"); } }
+                    padding: 12px; spacing: 8px;
+                    Text { text: Strings.host; color: Theme.ink-soft; font-size: 10px; font-weight: 700; vertical-alignment: center; }
+                    TextInput {
+                        text <=> root.diag-host; single-line: true; font-family: Theme.mono; font-size: 13px; color: Theme.ink;
+                        vertical-alignment: center; horizontal-stretch: 1;
+                    }
                 }
-                Label { text: @tr("NETBOOST 0.1.0 • Network requests run when you start a test or scan. History is kept on this device."); }
+            }
+            HorizontalLayout {
+                spacing: 6px; height: 44px;
+                KeyCap { label: Strings.ping; font: 9px; clicked => { root.run-diag(0, root.diag-host); } }
+                KeyCap { label: Strings.dns-compare; font: 9px; clicked => { root.run-diag(1, root.diag-host); } }
+                KeyCap { label: Strings.ip-info; font: 9px; clicked => { root.run-diag(2, root.diag-host); } }
+                KeyCap { label: Strings.port-check; font: 9px; clicked => { root.run-diag(3, root.diag-host); } }
+            }
+            PaperCard {
+                vertical-stretch: 1; clip: true;
+                Text { x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px; text: root.diag-busy ? "..." : root.diag-out; color: Theme.ink; font-size: 11px; wrap: word-wrap; vertical-alignment: top; }
             }
         }
 
-        Label {
-            text: root.status;
-            color: Ink.blue;
-            font-size: 11px;
-            max-height: 38px;
-            overflow: elide;
-        }
+        // bottom key row
         HorizontalLayout {
-            spacing: 3px;
-            KeyCap { label: @tr("HOME"); lite: root.lite; active: root.page == 0; tapped => { root.page = 0; } }
-            KeyCap { label: @tr("SPEED"); lite: root.lite; active: root.page == 1; tapped => { root.page = 1; } }
-            KeyCap { label: @tr("BDIX"); lite: root.lite; active: root.page == 2; tapped => { root.page = 2; } }
-            KeyCap { label: @tr("TOOLS"); lite: root.lite; active: root.page == 3; tapped => { root.page = 3; } }
-            KeyCap { label: @tr("SETUP"); lite: root.lite; active: root.page == 4; tapped => { root.page = 4; } }
+            spacing: 6px; height: 46px;
+            KeyCap { label: Strings.nav-home; font: 9px; active: root.page == 0; clicked => { root.page = 0; } }
+            KeyCap { label: Strings.nav-speed; font: 9px; active: root.page == 1; clicked => { root.page = 1; } }
+            KeyCap { label: Strings.nav-bdix; font: 9px; active: root.page == 2; clicked => { root.page = 2; } }
+            KeyCap { label: Strings.nav-tools; font: 9px; active: root.page == 3 || root.page == 5; clicked => { root.page = 3; } }
+            KeyCap { label: Strings.nav-set; font: 9px; active: root.page == 4; clicked => { root.page = 4; } }
+        }
+    }
+
+    // ================= ADD / IMPORT overlay =================
+    if root.adding: Rectangle {
+        x: 0px; y: 0px; width: root.width; height: root.height; background: Theme.casing;
+        VerticalLayout {
+            padding: 14px; spacing: 10px;
+            PaperCard {
+                height: 52px;
+                Text { text: Strings.add + "  -  " + Strings.nav-bdix; color: Theme.ink; font-weight: 700; font-size: 15px; horizontal-alignment: center; vertical-alignment: center; }
+            }
+            HorizontalLayout {
+                spacing: 8px; height: 40px;
+                KeyCap { label: Strings.media; font: 10px; active: !root.add-tv; clicked => { root.add-tv = false; } }
+                KeyCap { label: Strings.tv; font: 10px; active: root.add-tv; clicked => { root.add-tv = true; } }
+            }
+            PaperCard {
+                vertical-stretch: 1; clip: true;
+                Text { x: 12px; y: 10px; width: parent.width - 24px; visible: root.add-text == ""; text: Strings.import-hint; color: Theme.chrome; font-size: 11px; wrap: word-wrap; }
+                TextInput {
+                    x: 12px; y: 10px; width: parent.width - 24px; height: parent.height - 20px;
+                    text <=> root.add-text; wrap: word-wrap; font-family: Theme.mono; font-size: 12px; color: Theme.ink;
+                }
+            }
+            Text { text: root.add-msg; color: Theme.red; font-size: 10px; font-weight: 700; wrap: word-wrap; horizontal-alignment: center; }
+            HorizontalLayout {
+                spacing: 8px; height: 50px;
+                KeyCap { label: Strings.cancel; font: 10px; ink: Theme.red; clicked => { root.adding = false; } }
+                KeyCap { label: Strings.save; font: 10px; ink: Theme.blue; clicked => { root.import-servers(root.add-text, root.add-tv); } }
+            }
         }
     }
 }

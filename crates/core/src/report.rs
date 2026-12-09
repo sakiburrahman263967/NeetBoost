@@ -1,122 +1,172 @@
-use crate::Result;
-use std::{fmt::Write, fs, path::Path};
+//! ISP complaint report as a single-page PDF, written by hand (no dependencies).
+//! Uses the built-in Courier fonts, so text is ASCII; other characters print as '?'.
 
-pub fn save_isp_report(directory: &Path, data: &[(String, f64)], plan: f64) -> Result<()> {
-    let pdf = isp_report(data, plan)?;
-    let temp = directory.join("isp-report.pdf.tmp");
-    fs::write(&temp, pdf)?;
-    fs::rename(temp, directory.join("isp-report.pdf"))?;
-    Ok(())
+use crate::analytics::Summary;
+
+pub struct ReportData {
+    pub period: String,
+    pub isp: String,
+    pub plan_mbps: f64,
+    pub summary: Summary,
+    pub peak_offpeak: Option<(f64, f64)>,
+    /// (when, down Mbps, up Mbps, ping ms), oldest first
+    pub samples: Vec<(String, f64, Option<f64>, Option<f64>)>,
 }
 
-fn isp_report(data: &[(String, f64)], plan: f64) -> Result<Vec<u8>> {
-    if !plan.is_finite() || plan <= 0.0 {
-        return Err("Set your ISP plan in Mbps before creating a report".into());
-    }
-    if data.is_empty() {
-        return Err("No successful international downloads in the last 30 days".into());
-    }
-    if data.iter().any(|(_, speed)| !speed.is_finite() || *speed <= 0.0) {
-        return Err("Report contains an invalid speed".into());
-    }
-    let sum = data.iter().map(|(_, speed)| speed).sum::<f64>();
-    let avg = sum / data.len() as f64;
-    let peak = data.iter().map(|(_, speed)| *speed).fold(0.0, f64::max);
-    let scale = peak.max(plan);
+fn esc(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            '(' => "\\(".to_string(),
+            ')' => "\\)".to_string(),
+            '\\' => "\\\\".to_string(),
+            c if c.is_ascii() && !c.is_ascii_control() => c.to_string(),
+            _ => "?".to_string(),
+        })
+        .collect()
+}
 
-    let mut page = String::new();
-    text(&mut page, 48, 781, 22, "NETBOOST | ISP SPEED REPORT");
-    text(&mut page, 48, 754, 12, "INTERNATIONAL DOWNLOADS - LAST 30 DAYS");
-    text(&mut page, 48, 720, 12, &format!("Tests: {}    Plan: {plan:.1} Mbps", data.len()));
-    text(&mut page, 48, 699, 12, &format!("Average: {avg:.1} Mbps    Best: {peak:.1} Mbps"));
-    text(&mut page, 48, 678, 12, &format!("Average delivered: {:.1}% of plan", (avg / plan) * 100.0));
-    if let (Some((first, _)), Some((last, _))) = (data.first(), data.last()) {
-        text(&mut page, 48, 650, 10, &format!("{first} through {last} UTC"));
+struct Page(String);
+
+impl Page {
+    fn text(&mut self, bold: bool, size: f32, x: f32, y: f32, s: &str) {
+        self.0 += &format!("BT /{} {size} Tf {x} {y} Td ({}) Tj ET\n", if bold { "F2" } else { "F1" }, esc(s));
+    }
+    fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, gray: f32, fill: bool) {
+        let op = if fill { format!("{gray} g {x} {y} {w} {h} re f\n") } else { format!("{gray} G 0.6 w {x} {y} {w} {h} re S\n") };
+        self.0 += &op;
+        self.0 += "0 g 0 G\n";
+    }
+    fn line(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, dash: bool) {
+        self.0 += &format!("{} 0.8 w {x1} {y1} m {x2} {y2} l S [] 0 d\n", if dash { "[4 3] 0 d" } else { "" });
+    }
+}
+
+pub fn isp_report_pdf(d: &ReportData) -> Vec<u8> {
+    let mut p = Page(String::new());
+    p.text(true, 16.0, 50.0, 800.0, "NETBOOST - ISP SPEED REPORT");
+    p.line(50.0, 792.0, 545.0, 792.0, false);
+    p.text(false, 10.0, 50.0, 776.0, &format!("PERIOD   : {}", d.period));
+    p.text(false, 10.0, 50.0, 762.0, &format!("ISP      : {}", d.isp));
+    p.text(false, 10.0, 50.0, 748.0, &format!("PLAN     : {:.0} Mbps (promised)", d.plan_mbps));
+
+    let s = &d.summary;
+    let pct = crate::analytics::plan_percent(s.avg_down, d.plan_mbps);
+    let mut lines = vec![
+        format!("TESTS    : {}", s.count),
+        format!("DOWNLOAD : avg {:.1} / best {:.1} / worst {:.1} Mbps", s.avg_down, s.best_down, s.worst_down),
+    ];
+    if let Some(u) = s.avg_up {
+        lines.push(format!("UPLOAD   : avg {u:.1} Mbps"));
+    }
+    if let Some(g) = s.avg_ping {
+        lines.push(format!("PING     : avg {g:.0} ms"));
+    }
+    if let Some(pc) = pct {
+        lines.push(format!("DELIVERED: {pc:.0}% of the promised plan"));
+    }
+    if let Some((pk, off)) = d.peak_offpeak {
+        lines.push(format!("PEAK 18-23h {pk:.1} Mbps vs OFF-PEAK 02-07h {off:.1} Mbps"));
+    }
+    for (i, l) in lines.iter().enumerate() {
+        p.text(false, 10.0, 50.0, 728.0 - i as f32 * 14.0, l);
     }
 
-    let chart_x = 50.0;
-    let chart_y = 385.0;
-    let width = 495.0;
-    let height = 220.0;
-    writeln!(page, "0.85 0.82 0.76 RG 0.5 w").unwrap();
-    for row in 0..=4 {
-        let y = chart_y + (height / 4.0) * row as f64;
-        writeln!(page, "{chart_x} {y:.2} m {:.2} {y:.2} l S", chart_x + width).unwrap();
-    }
-    let goal = chart_y + height * plan / scale;
-    writeln!(page, "0.70 0.21 0.17 RG 1 w [4 3] 0 d\n{chart_x} {goal:.2} m {:.2} {goal:.2} l S\n[] 0 d",
-        chart_x + width).unwrap();
-    let step = width / data.len().saturating_sub(1).max(1) as f64;
-    writeln!(page, "0.18 0.36 0.54 RG 1.5 w").unwrap();
-    if data.len() == 1 {
-        let y = chart_y + height * data[0].1 / scale;
-        writeln!(page, "{:.2} {y:.2} m {:.2} {y:.2} l S", chart_x + 2.0, chart_x + 14.0).unwrap();
-    } else {
-        for (index, (_, speed)) in data.iter().enumerate() {
-            let x = chart_x + step * index as f64;
-            let y = chart_y + height * (speed / scale);
-            writeln!(page, "{x:.2} {y:.2} {}", if index == 0 { "m" } else { "l" }).unwrap();
+    // bar chart of download per test, with the promised plan as a dashed line
+    let (cx, cy, cw, ch) = (50.0f32, 440.0f32, 495.0f32, 150.0f32);
+    p.text(true, 10.0, cx, cy + ch + 10.0, "DOWNLOAD PER TEST (Mbps) - dashed line = promised plan");
+    p.rect(cx, cy, cw, ch, 0.6, false);
+    let n = d.samples.len().min(40);
+    let tail = &d.samples[d.samples.len() - n..];
+    let max = tail.iter().map(|s| s.1).fold(d.plan_mbps, f64::max).max(1.0) * 1.1;
+    if n > 0 {
+        let bw = cw / n as f32;
+        for (i, smp) in tail.iter().enumerate() {
+            let h = (smp.1 / max) as f32 * ch;
+            p.rect(cx + i as f32 * bw + 1.0, cy, (bw - 2.0).max(1.0), h, 0.35, true);
         }
-        writeln!(page, "S").unwrap();
     }
-    text(&mut page, 48, 357, 10, "BLUE: MEASURED DOWNLOAD  |  DASHED RED: PACKAGE SPEED");
-    text(&mut page, 48, 325, 10, "Report summarizes successful downloads observed on this device.");
-    text(&mut page, 48, 310, 10, "Endpoint, device, local networking and internet load can affect results.");
+    let py = cy + (d.plan_mbps / max) as f32 * ch;
+    p.line(cx, py, cx + cw, py, true);
+    p.text(false, 8.0, cx + 2.0, py + 3.0, &format!("PLAN {:.0}", d.plan_mbps));
+    p.text(false, 8.0, cx - 0.0, cy - 10.0, &format!("0 .. {max:.0} Mbps"));
 
-    let objects = [
+    // table of the latest tests
+    p.text(true, 10.0, 50.0, 400.0, &format!("{:<12} {:>7} {:>6} {:>6}", "WHEN", "DOWN", "UP", "PING"));
+    let rows = d.samples.iter().rev().take(22).collect::<Vec<_>>();
+    for (i, (when, down, up, ping)) in rows.iter().enumerate() {
+        let f = |v: &Option<f64>, prec: usize| v.map_or("-".to_string(), |x| format!("{x:.prec$}"));
+        p.text(false, 9.0, 50.0, 386.0 - i as f32 * 12.0, &format!("{when:<12} {down:>7.1} {:>6} {:>6}", f(up, 1), f(ping, 0)));
+    }
+    p.text(false, 7.0, 50.0, 40.0, "Generated by NetBoost. Speeds are measured from this phone to one test server and");
+    p.text(false, 7.0, 50.0, 31.0, "can differ from the ISP's own network edge. Use as supporting evidence, not proof.");
+
+    let content = p.0;
+    let objs: Vec<String> = vec![
         "<< /Type /Catalog /Pages 2 0 R >>".into(),
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".into(),
-        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>".into(),
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>".into(),
+        format!("<< /Length {} >>\nstream\n{content}endstream", content.len()),
         "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>".into(),
-        format!("<< /Length {} >>\nstream\n{page}endstream", page.len()),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>".into(),
     ];
-    let mut pdf = String::from("%PDF-1.4\n");
+    let mut out = b"%PDF-1.4\n".to_vec();
     let mut offsets = Vec::new();
-    for (index, object) in objects.iter().enumerate() {
-        offsets.push(pdf.len());
-        writeln!(pdf, "{} 0 obj\n{object}\nendobj", index + 1).unwrap();
+    for (i, o) in objs.iter().enumerate() {
+        offsets.push(out.len());
+        out.extend(format!("{} 0 obj\n{o}\nendobj\n", i + 1).bytes());
     }
-    let xref = pdf.len();
-    writeln!(pdf, "xref\n0 {}\n0000000000 65535 f ", offsets.len() + 1).unwrap();
-    for offset in offsets {
-        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
+    let xref = out.len();
+    out.extend(format!("xref\n0 {}\n0000000000 65535 f \n", objs.len() + 1).bytes());
+    for o in &offsets {
+        out.extend(format!("{o:010} 00000 n \n").bytes());
     }
-    writeln!(pdf, "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF").unwrap();
-    Ok(pdf.into_bytes())
-}
-
-fn text(page: &mut String, x: i32, y: i32, size: i32, value: &str) {
-    let mut escaped = String::new();
-    for ch in value.chars() {
-        match ch {
-            '(' | ')' | '\\' => {
-                escaped.push('\\');
-                escaped.push(ch);
-            }
-            ' '..='~' => escaped.push(ch),
-            _ => escaped.push('?'),
-        }
-    }
-    writeln!(page, "BT /F1 {size} Tf {x} {y} Td ({escaped}) Tj ET").unwrap();
+    out.extend(format!("trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n", objs.len() + 1).bytes());
+    out
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn report_contains_actual_average_and_valid_xref_offsets() {
-        let rows = vec![("2026-11-15".into(), 10.0), ("2026-12-09".into(), 20.0)];
-        let bytes = isp_report(&rows, 25.0).unwrap();
-        let pdf = String::from_utf8(bytes).unwrap();
-        assert!(pdf.contains("Average: 15.0 Mbps"));
-        assert!(pdf.contains("60.0% of plan"));
-        let start = pdf.split("startxref\n").nth(1).unwrap().lines().next().unwrap().parse::<usize>().unwrap();
-        assert_eq!(&pdf[start..start + 4], "xref");
-        for (index, line) in pdf[start..].lines().skip(3).take(5).enumerate() {
-            let offset = line[..10].parse::<usize>().unwrap();
-            assert!(pdf[offset..].starts_with(&format!("{} 0 obj", index + 1)));
+    pub fn sample() -> ReportData {
+        ReportData {
+            period: "2026-12-01 to 2026-12-09".into(),
+            isp: "Test ISP (Dhaka) \\ Ltd".into(),
+            plan_mbps: 20.0,
+            summary: Summary { count: 3, avg_down: 10.0, best_down: 15.0, worst_down: 5.0, avg_up: Some(4.0), avg_ping: Some(22.0) },
+            peak_offpeak: Some((8.0, 14.0)),
+            samples: vec![("12-07 21:00".into(), 5.0, Some(3.0), Some(30.0)), ("12-08 03:00".into(), 15.0, None, None), ("12-08 21:10".into(), 10.0, Some(4.0), Some(20.0))],
         }
-        assert!(isp_report(&[], 25.0).is_err());
+    }
+
+    #[test]
+    fn pdf_structure_and_offsets_are_valid() {
+        let pdf = isp_report_pdf(&sample());
+        let s = String::from_utf8_lossy(&pdf).to_string();
+        assert!(s.starts_with("%PDF-1.4") && s.trim_end().ends_with("%%EOF"));
+        // startxref points at the xref table, and every entry points at "N 0 obj"
+        let sx: usize = s.rsplit("startxref\n").next().unwrap().lines().next().unwrap().parse().unwrap();
+        assert!(s[sx..].starts_with("xref"));
+        let table: Vec<&str> = s[sx..].lines().skip(3).take(6).collect();
+        for (i, l) in table.iter().enumerate() {
+            let off: usize = l[..10].parse().unwrap();
+            assert!(s[off..].starts_with(&format!("{} 0 obj", i + 1)), "object {} offset wrong", i + 1);
+        }
+        // declared stream length matches
+        let a = s.find("/Length ").unwrap() + 8;
+        let len: usize = s[a..].split_whitespace().next().unwrap().parse().unwrap();
+        let st = s.find("stream\n").unwrap() + 7;
+        assert_eq!(s[st..].find("endstream").unwrap(), len);
+        assert!(s.contains("ISP SPEED REPORT") && s.contains("DELIVERED: 50%"));
+        assert!(s.contains("Test ISP \\(Dhaka\\) \\\\ Ltd")); // escaped
+    }
+
+    #[test]
+    fn handles_empty_samples_and_non_ascii() {
+        let mut d = sample();
+        d.samples.clear();
+        d.isp = "বাংলা ISP".into();
+        let pdf = isp_report_pdf(&d);
+        assert!(String::from_utf8_lossy(&pdf).contains("????? ISP"));
     }
 }
