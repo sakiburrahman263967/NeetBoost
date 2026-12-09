@@ -1,0 +1,672 @@
+import { LineEdit, ListView, ScrollView, TextEdit } from "std-widgets.slint";
+import "fonts/LiberationMono-Regular.ttf";
+import "fonts/NotoSansBengali-Regular.ttf";
+
+export struct ServerRow {
+    title: string,
+    url: string,
+    note: string,
+    state: int,
+    favorite: bool,
+}
+
+export global KeyEffects {
+    in property <bool> sound;
+    in property <bool> haptic;
+    callback activated();
+}
+global Ink {
+    out property <color> casing: #e9e5d8;
+    out property <color> shade: #d6d1c0;
+    out property <color> cap: #f8f6ee;
+    out property <color> edge: #cfcaba;
+    out property <color> chrome: #b9bdc2;
+    out property <color> text: #1e1e1e;
+    out property <color> soft: #5b574c;
+    out property <color> red: #b3362c;
+    out property <color> blue: #2f5d8a;
+    out property <color> paper: #fbf8ec;
+    out property <color> rule: #e1dbc4;
+}
+
+component Label inherits Text {
+    color: Ink.text;
+    font-size: 13px;
+    wrap: word-wrap;
+}
+component Heading inherits Label {
+    font-size: 18px;
+    font-weight: 700;
+}
+component KeyCap inherits Rectangle {
+    in property <string> label;
+    in property <bool> lite;
+    in property <bool> active;
+    callback tapped;
+    min-width: 46px;
+    min-height: 42px;
+    border-radius: 13px;
+    border-width: 1px;
+    border-color: Ink.chrome;
+    background: root.lite ? Ink.cap : Ink.edge;
+    Rectangle {
+        width: parent.width - 4px;
+        height: parent.height - 6px;
+        x: 2px;
+        y: touch.pressed && !root.lite ? 4px : 1px;
+        background: root.active ? Ink.blue : Ink.cap;
+        border-radius: 11px;
+        Label {
+            width: parent.width - 4px;
+            x: 2px;
+            height: parent.height;
+            text: root.label;
+            color: root.active ? white : Ink.text;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            font-size: 11px;
+        }
+    }
+    touch := TouchArea { clicked => { if (KeyEffects.sound || KeyEffects.haptic) { KeyEffects.activated(); } root.tapped(); } }
+}
+component ScanDial inherits Rectangle {
+    in property <float> progress;
+    in property <bool> busy;
+    in property <bool> lite;
+    in property <string> label;
+    callback tapped;
+    height: 96px;
+    min-width: 96px;
+    max-width: 96px;
+    border-width: 1px;
+    border-color: Ink.soft;
+    border-radius: 48px;
+    background: Ink.chrome;
+    Rectangle {
+        x: 5px;
+        y: 5px;
+        width: 86px;
+        height: 86px;
+        border-radius: 43px;
+        border-width: 2px;
+        border-color: Ink.edge;
+        background: Ink.shade;
+        Rectangle {
+            x: 11px;
+            y: 11px;
+            width: 64px;
+            height: 64px;
+            border-radius: 32px;
+            border-width: 1px;
+            border-color: root.busy ? Ink.red : Ink.blue;
+            background: root.lite || !dial-touch.pressed ? Ink.cap : Ink.edge;
+            Label {
+                text: root.label;
+                width: parent.width - 12px;
+                height: parent.height;
+                x: 6px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 10px;
+                color: root.busy ? Ink.red : Ink.text;
+            }
+        }
+        Rectangle {
+            x: 35px;
+            y: 5px;
+            width: 16px * root.progress;
+            height: 3px;
+            border-radius: 1.5px;
+            background: Ink.blue;
+        }
+    }
+    dial-touch := TouchArea { clicked => { if (KeyEffects.sound || KeyEffects.haptic) { KeyEffects.activated(); } root.tapped(); } }
+}
+
+component Paper inherits Rectangle {
+    background: Ink.paper;
+    border-width: 1px;
+    border-color: Ink.rule;
+    border-radius: 4px;
+}
+
+export component MainWindow inherits Window {
+    title: "NetBoost";
+    preferred-width: 420px;
+    preferred-height: 790px;
+    min-width: 310px;
+    min-height: 420px;
+    background: Ink.casing;
+    default-font-family: root.bangla ? "Noto Sans Bengali" : "Liberation Mono";
+    in-out property <int> page: 0;
+    in-out property <bool> lite;
+    in-out property <bool> bangla;
+    in property <string> meter-down: "—";
+    in property <string> meter-up: "—";
+    in property <string> meter-note: @tr("WAITING FOR DEVICE COUNTERS");
+    in property <string> usage: "—";
+    in property <string> normal: @tr("RUN A TEST TO RECORD A RESULT.");
+    in property <string> bdix: @tr("SCAN BDIX AND MEASURE A SERVER TO COMPARE.");
+    in property <[float]> trend;
+    in property <string> history: @tr("NO SPEED TESTS RECORDED.");
+    in property <string> status: @tr("STARTING");
+    in property <string> tools: @tr("READING DEVICE INFORMATION");
+    in property <string> diagnosis;
+    in property <string> app-usage;
+    in property <string> scan-label: @tr("READY");
+    in property <float> progress;
+    in property <bool> busy;
+    in property <[ServerRow]> servers;
+    in-out property <int> scope: 0;
+    in-out property <string> query;
+    in-out property <bool> custom-tv;
+    in property <string> selected-name;
+    in property <string> selected-url;
+    in property <bool> selected-favorite;
+    in property <bool> selected-tv;
+    in-out property <string> custom-download;
+    in-out property <string> custom-upload;
+    in-out property <string> isp-plan;
+    in-out property <string> data-limit;
+    in-out property <string> list-url;
+    in-out property <string> list-key;
+    in-out property <bool> meter-notification;
+    in-out property <bool> scheduled-test;
+    in-out property <string> schedule-hours: "6";
+    in-out property <int> interval: 1;
+    in-out property <bool> mbps;
+
+    in-out property <string> cloud-token;
+    in-out property <string> isp-name;
+    in-out property <string> alert-percent;
+    property <int> history-days: 30;
+    property <string> isp-filter;
+    property <string> mode-filter;
+    property <string> network-filter;
+    property <bool> confirm-offline;
+    property <bool> confirm-cache;
+    in-out property <bool> sound;
+    in-out property <bool> haptic;
+    in-out property <string> low-ram;
+    in property <[float]> ram;
+    in property <string> ram-label;
+    in property <string> cpu;
+    callback history-filter(int,string,string,string);
+    callback document(string);
+    callback server-history(string);
+    callback offline(bool);
+    callback restore-hidden();
+    callback scan();
+    callback cancel();
+    callback speed(bool);
+    callback filter(string, int);
+    callback select-server(string);
+    callback sample-server();
+    callback favorite-server();
+    callback play-server();
+    callback add-server(string, bool);
+    callback refresh-tools();
+    callback refresh-app-usage(int);
+    in property <string> transport-usage;
+    callback transport-days();
+    callback date-usage(string,string);
+    callback usage-access();
+    callback clear-cache();
+    callback shared-storage();
+    in property <[string]> recent;
+    in-out property <string> packages;
+    callback pick-app(string);
+    callback recent-apps();
+    callback public-network();
+    callback wifi-scan();
+    callback meter-notification-changed(bool);
+    callback schedule-changed(bool);
+    callback dns(string);
+    callback tcp(string);
+    callback app-info(string);
+    callback clean-app(string);
+    callback protect-apps(string, bool);
+    callback trace(string);
+    callback save();
+    callback export-history();
+    callback export-report();
+    callback update-list(string, string);
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 9px;
+        Rectangle {
+            height: 64px;
+            background: Ink.shade;
+            border-radius: 8px;
+            VerticalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 2px;
+                alignment: center;
+                Text {
+                    text: "NETBOOST";
+                    color: Ink.text;
+                    font-size: 26px;
+                    font-weight: 700;
+                }
+                Label { text: @tr("NETWORK METER & DIAGNOSTICS"); color: Ink.soft; }
+            }
+        }
+
+        if root.page == 0: ScrollView {
+            VerticalLayout {
+                width: parent.width;
+                spacing: 10px;
+                Paper {
+                    min-height: 153px;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Label { text: @tr("LIVE TRAFFIC"); color: Ink.soft; }
+                        Text { text: root.meter-down; font-size: 28px; color: Ink.blue; }
+                        Text { text: root.meter-up; font-size: 24px; color: Ink.red; }
+                        Label { text: root.meter-note; color: Ink.soft; }
+                    }
+                }
+                Paper {
+                    min-height: 158px;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Heading { text: @tr("DATA USAGE"); }
+                        Rectangle { height: 1px; background: Ink.rule; }
+                        Label { text: root.usage; }
+                        KeyCap { label: @tr("LOAD WI-FI / MOBILE TOTALS"); lite: root.lite; tapped => {root.transport-days();} }
+                        Label { text: root.transport-usage; }
+                        Label { text: @tr("Traffic observed while NetBoost is active."); color: Ink.soft; }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    KeyCap { label: @tr("SPEED TEST"); lite: root.lite; tapped => { root.page = 1; } }
+                    KeyCap { label: @tr("BDIX CHECKER"); lite: root.lite; tapped => { root.page = 2; } }
+                }
+            }
+        }
+
+        if root.page == 1: ScrollView {
+            VerticalLayout {
+                width: parent.width;
+                spacing: 9px;
+                HorizontalLayout {
+                    spacing: 6px;
+                    KeyCap { label: @tr("START TEST"); lite: root.lite; tapped => { root.speed(false); } }
+                    KeyCap { label: @tr("COMPARE BDIX"); lite: root.lite; tapped => { root.speed(true); } }
+                    KeyCap { label: @tr("STOP"); lite: root.lite; tapped => { root.cancel(); } }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("INTERNATIONAL"); }
+                        Rectangle { height: 1px; background: Ink.rule; }
+                        Label { text: root.normal; }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("BDIX"); }
+                        Rectangle { height: 1px; background: Ink.rule; }
+                        Label { text: root.bdix; }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("TEST HISTORY"); }
+                        HorizontalLayout {
+                            spacing: 4px;
+                            KeyCap { label: root.history-days == 30 ? @tr("30 DAYS") : root.history-days == 7 ? @tr("7 DAYS") : @tr("ALL TIME"); lite: root.lite; tapped => {
+                                root.history-days = root.history-days == 30 ? 7 : root.history-days == 7 ? 0 : 30;
+                                root.history-filter(root.history-days,root.mode-filter,root.network-filter,root.isp-filter);
+                            } }
+                            KeyCap { label: root.mode-filter == "" ? @tr("ALL MODES") : root.mode-filter == "normal" ? @tr("NORMAL") : @tr("BDIX"); lite: root.lite; tapped => {
+                                root.mode-filter = root.mode-filter == "" ? "normal" : root.mode-filter == "normal" ? "bdix" : "";
+                                root.history-filter(root.history-days,root.mode-filter,root.network-filter,root.isp-filter);
+                            } }
+                            KeyCap { label: root.network-filter == "" ? @tr("NETWORKS") : root.network-filter == "WI-FI" ? @tr("WI-FI") : @tr("MOBILE"); lite: root.lite; tapped => {
+                                root.network-filter = root.network-filter == "" ? "WI-FI" : root.network-filter == "WI-FI" ? "CELLULAR" : "";
+                                root.history-filter(root.history-days,root.mode-filter,root.network-filter,root.isp-filter);
+                            } }
+                        }
+                        LineEdit { text <=> root.isp-filter; placeholder-text: @tr("Filter by ISP name"); edited => {root.history-filter(root.history-days,root.mode-filter,root.network-filter,self.text);} }
+                        KeyCap { label: @tr("SHARE LATEST RECEIPT"); lite: root.lite; tapped => {root.document("receipt");} }
+                        if root.trend.length > 0: Rectangle {
+                            height: 68px;
+                            background: Ink.paper;
+                            for line[i] in 4: Rectangle {
+                                y: i * (parent.height - 1px) / 3;
+                                height: 1px;
+                                background: Ink.rule;
+                            }
+                            HorizontalLayout {
+                                spacing: 4px;
+                                for value in root.trend: Rectangle {
+                                    Rectangle {
+                                        height: parent.height * value;
+                                        y: parent.height - self.height;
+                                        background: Ink.blue;
+                                    }
+                                }
+                            }
+                        }
+                        Rectangle { height: 1px; background: Ink.rule; }
+                        Label { text: root.history; }
+                    }
+                }
+            }
+        }
+
+        if root.page == 2: VerticalLayout {
+            spacing: 6px;
+            HorizontalLayout {
+                spacing: 7px;
+                ScanDial {
+                    label: root.busy ? @tr("STOP") : @tr("SCAN SERVERS");
+                    progress: root.progress;
+                    lite: root.lite;
+                    busy: root.busy;
+                    tapped => {
+                        if (root.busy) { root.cancel(); } else { root.scan(); }
+                    }
+                }
+                Label { text: root.scan-label; vertical-alignment: center; }
+            }
+            Rectangle {
+                height: 5px;
+                border-radius: 2px;
+                background: Ink.rule;
+                Rectangle { width: parent.width * root.progress; height: parent.height; border-radius: 2px; background: Ink.blue; }
+            }
+            LineEdit {
+                text <=> root.query;
+                placeholder-text: @tr("Search title or URL");
+                edited => { root.filter(root.query, root.scope); }
+            }
+            HorizontalLayout {
+                spacing: 3px;
+                KeyCap { label: @tr("ALL"); lite: root.lite; active: root.scope == 0; tapped => { root.scope = 0; root.filter(root.query, 0); } }
+                KeyCap { label: @tr("ONLINE"); lite: root.lite; active: root.scope == 1; tapped => { root.scope = 1; root.filter(root.query, 1); } }
+                KeyCap { label: @tr("OFFLINE"); lite: root.lite; active: root.scope == 2; tapped => { root.scope = 2; root.filter(root.query, 2); } }
+                KeyCap { label: @tr("MEDIA"); lite: root.lite; active: root.scope == 3; tapped => { root.scope = 3; root.filter(root.query, 3); } }
+                KeyCap { label: @tr("LIVE TV"); lite: root.lite; active: root.scope == 4; tapped => { root.scope = 4; root.filter(root.query, 4); } }
+                KeyCap { label: "★"; lite: root.lite; active: root.scope == 5; tapped => { root.scope = 5; root.filter(root.query, 5); } }
+            }
+            ListView {
+                vertical-stretch: 1;
+                for row in root.servers: Rectangle {
+                    height: 55px;
+                    background: row.url == root.selected-url ? Ink.shade : Ink.paper;
+                    VerticalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        spacing: 3px;
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Text { text: (row.favorite ? "★ " : "") + row.title; overflow: elide; color: Ink.text; font-size: 13px; }
+                            Text {
+                                text: row.state == 1 ? @tr("ONLINE") : row.state == 2 ? @tr("OFFLINE") : @tr("UNTESTED");
+                                color: row.state == 1 ? Ink.blue : row.state == 2 ? Ink.red : Ink.soft;
+                                horizontal-alignment: right;
+                                font-size: 11px;
+                                min-width: 57px;
+                            }
+                        }
+                        Text { text: row.note; font-size: 10px; color: Ink.soft; overflow: elide; }
+                    }
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Ink.rule; }
+                    TouchArea { clicked => { root.select-server(row.url); } }
+                }
+            }
+            if root.selected-url != "": Paper {
+                VerticalLayout {
+                    padding: 6px;
+                    spacing: 3px;
+                    Text { text: root.selected-name; overflow: elide; color: Ink.text; font-size: 12px; }
+                    HorizontalLayout {
+                        spacing: 5px;
+                        KeyCap { label: @tr("SAMPLE"); lite: root.lite; tapped => { root.sample-server(); } }
+                        KeyCap { label: root.selected-favorite ? @tr("UNSTAR") : @tr("STAR"); lite: root.lite; tapped => { root.favorite-server(); } }
+                        KeyCap { label: @tr("TREND"); lite: root.lite; tapped => { root.server-history(root.selected-url); } }
+                        if root.selected-tv: KeyCap { label: @tr("PLAY"); lite: root.lite; tapped => { root.play-server(); } }
+                    }
+                }
+            }
+        }
+
+        if root.page == 3: ScrollView {
+            VerticalLayout {
+                width: parent.width;
+                spacing: 9px;
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("DEVICE"); }
+                        Label { text: root.ram-label; }
+                        if root.ram.length > 0: Rectangle {
+                            height: 34px;
+                            HorizontalLayout { spacing: 1px; for sample in root.ram: Rectangle {
+                                Rectangle { height: parent.height * sample; y: parent.height - self.height; background: Ink.blue; }
+                            } }
+                        }
+                        Label { text: root.cpu; }
+                        Label { text: root.tools; }
+                        HorizontalLayout {
+                            spacing: 5px;
+                            KeyCap { label: @tr("REFRESH"); lite: root.lite; tapped => { root.refresh-tools(); } }
+                            KeyCap { label: @tr("APP USAGE"); lite: root.lite; tapped => { root.refresh-app-usage(1); } }
+                            KeyCap { label: @tr("7 DAYS"); lite: root.lite; tapped => { root.refresh-app-usage(7); } }
+                            KeyCap { label: @tr("30 DAYS"); lite: root.lite; tapped => { root.refresh-app-usage(30); } }
+                            KeyCap { label: @tr("GRANT ACCESS"); lite: root.lite; tapped => { root.usage-access(); } }
+                        }
+                        Label { text: @tr("Enable Usage Access to view Wi-Fi and mobile totals for the selected dates."); color: Ink.soft; }
+                        HorizontalLayout {
+                            from-date := LineEdit { placeholder-text: @tr("From YYYY-MM-DD"); }
+                            until-date := LineEdit { placeholder-text: @tr("To YYYY-MM-DD"); }
+                            KeyCap { label: @tr("APPLY"); lite: root.lite; tapped => {root.date-usage(from-date.text,until-date.text);} }
+                        }
+                        Label { text: root.app-usage; }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("STORAGE CLEANUP"); }
+                        Label { text: @tr("Removes regular files in NetBoost’s private cache folder only."); }
+                        HorizontalLayout {
+                            KeyCap { label: root.confirm-cache ? @tr("CONFIRM CLEAR") : @tr("CLEAR APP CACHE"); lite: root.lite; tapped => {
+                                if (root.confirm-cache) {root.clear-cache();} root.confirm-cache = !root.confirm-cache;
+                            } }
+                            if root.confirm-cache: KeyCap { label: @tr("CANCEL"); lite: root.lite; tapped => { root.confirm-cache=false; } }
+                        }
+                        KeyCap { label: @tr("BROWSE STORAGE FOLDER"); lite: root.lite; tapped => { root.shared-storage(); } }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("NETWORK DIAGNOSTICS"); }
+                        KeyCap { label: @tr("PUBLIC IP / ASN VIA IPINFO"); lite: root.lite; tapped => {root.public-network();} }
+                        host := LineEdit { placeholder-text: @tr("Hostname or HTTP(S) URL"); }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            KeyCap { label: @tr("COMPARE DNS"); lite: root.lite; tapped => { root.dns(host.text); } }
+                            KeyCap { label: @tr("TCP CHECK"); lite: root.lite; tapped => { root.tcp(host.text); } }
+                        }
+                        KeyCap { label: @tr("TRACE ROUTE"); lite: root.lite; tapped => { root.trace(host.text); } }
+                        Label { text: root.diagnosis; }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("WI-FI ANALYZER"); }
+                        Label { text: @tr("Scan results require location permission and may be cached by Android."); }
+                        KeyCap { label: @tr("SCAN WI-FI"); lite: root.lite; tapped => { root.wifi-scan(); } }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Heading { text: @tr("ANDROID APP CONTROL"); }
+                        Label { text: @tr("Force stop is performed on the selected app’s Android settings screen."); }
+                        KeyCap { label: @tr("RECENT APPS BY FOREGROUND TIME"); lite: root.lite; tapped => {root.recent-apps();} }
+                        if root.recent.length > 0: ListView {
+                            height: 146px;
+                            for pkg in root.recent: HorizontalLayout {
+                                height: 42px;
+                                KeyCap { label: pkg; lite: root.lite; tapped => {root.pick-app(pkg);} }
+                                KeyCap { label: @tr("APP INFO"); lite: root.lite; tapped => {root.app-info(pkg);} }
+                            }
+                        }
+                        package-name := LineEdit { text <=> root.packages; placeholder-text: @tr("Package names, separated by commas"); }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            KeyCap { label: @tr("OPEN APP INFO"); lite: root.lite; tapped => { root.app-info(package-name.text); } }
+                            KeyCap { label: @tr("CLEAN CACHED APP"); lite: root.lite; tapped => { root.clean-app(package-name.text); } }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            KeyCap { label: @tr("PROTECT PACKAGES"); lite: root.lite; tapped => { root.protect-apps(package-name.text, true); } }
+                            KeyCap { label: @tr("REMOVE PROTECTION"); lite: root.lite; tapped => { root.protect-apps(package-name.text, false); } }
+                        }
+                    }
+                }
+            }
+        }
+
+        if root.page == 4: ScrollView {
+            VerticalLayout {
+                width: parent.width;
+                spacing: 8px;
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 6px;
+                        Heading { text: @tr("SETTINGS"); }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            KeyCap { label: root.lite ? @tr("LITE ON") : @tr("LITE OFF"); lite: root.lite; tapped => { root.lite = !root.lite; root.save(); } }
+                            KeyCap { label: root.bangla ? "বাংলা" : "ENGLISH"; lite: root.lite; tapped => { root.bangla = !root.bangla; root.save(); } }
+                            KeyCap { label: root.mbps ? @tr("MBPS") : @tr("KB/S"); lite: root.lite; tapped => { root.mbps = !root.mbps; root.save(); } }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            KeyCap { label: root.meter-notification ? @tr("TURN METER NOTIFICATION OFF") : @tr("TURN METER NOTIFICATION ON"); lite: root.lite; tapped => {
+                                root.meter-notification-changed(!root.meter-notification);
+                            } }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Label { text: @tr("METER INTERVAL"); vertical-alignment: center; }
+                            KeyCap { label: @tr("1 S"); lite: root.lite; active: root.interval == 1; tapped => { root.interval = 1; root.save(); } }
+                            KeyCap { label: @tr("3 S"); lite: root.lite; active: root.interval == 3; tapped => { root.interval = 3; root.save(); } }
+                            KeyCap { label: @tr("5 S"); lite: root.lite; active: root.interval == 5; tapped => { root.interval = 5; root.save(); } }
+                        }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 6px;
+                        Heading { text: @tr("SCHEDULED SPEED TEST"); }
+                        Label { text: @tr("On Android, background tests use unmetered networks."); }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            KeyCap { label: root.scheduled-test ? @tr("SCHEDULE ON") : @tr("SCHEDULE OFF"); lite: root.lite; tapped => {
+                                root.schedule-changed(!root.scheduled-test);
+                            } }
+                            LineEdit { text <=> root.schedule-hours; placeholder-text: @tr("Hours (1–168)"); }
+                        }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 6px;
+                        Heading { text: @tr("SPEED TEST ENDPOINTS"); }
+                        LineEdit { text <=> root.cloud-token; input-type: password; placeholder-text: @tr("Cloudflare measurement token (session only)"); }
+                        LineEdit { text <=> root.custom-download; placeholder-text: @tr("Download URLs separated by spaces (empty: Cloudflare)"); }
+                        LineEdit { text <=> root.custom-upload; placeholder-text: @tr("Byte-confirming upload URL"); }
+                        HorizontalLayout {
+                            KeyCap { label: root.sound ? @tr("SOUND ON") : @tr("SOUND OFF"); lite: root.lite; tapped => { root.sound=!root.sound; root.save(); } }
+                            KeyCap { label: root.haptic ? @tr("HAPTICS ON") : @tr("HAPTICS OFF"); lite: root.lite; tapped => { root.haptic=!root.haptic; root.save(); } }
+                        }
+                        LineEdit { text <=> root.low-ram; placeholder-text: @tr("Low RAM warning below MiB"); }
+                        LineEdit { text <=> root.isp-name; placeholder-text: @tr("ISP name for new tests"); }
+                        LineEdit { text <=> root.alert-percent; placeholder-text: @tr("Speed alert below % of ISP plan"); }
+                        LineEdit { text <=> root.isp-plan; placeholder-text: @tr("ISP package speed in Mbps"); }
+                        LineEdit { text <=> root.data-limit; placeholder-text: @tr("Daily warning limit in MB"); }
+                        KeyCap { label: @tr("SAVE"); lite: root.lite; tapped => { root.save(); } }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 6px;
+                        Heading { text: @tr("ADD BDIX SERVER"); }
+                        Label { text: @tr("Paste one URL or title | URL per line."); }
+                        HorizontalLayout {
+                            KeyCap { label: root.confirm-offline ? @tr("CONFIRM HIDE") : @tr("HIDE OFFLINE"); lite: root.lite; tapped => { root.offline(root.confirm-offline); root.confirm-offline = !root.confirm-offline; } }
+                            KeyCap { label: @tr("RESTORE HIDDEN"); lite: root.lite; tapped => { root.confirm-offline=false; root.restore-hidden(); } }
+                        }
+                        address := TextEdit { min-height: 86px; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            KeyCap { label: root.custom-tv ? @tr("LIVE TV") : @tr("MEDIA"); lite: root.lite; tapped => { root.custom-tv = !root.custom-tv; } }
+                            KeyCap { label: @tr("ADD SERVER"); lite: root.lite; tapped => { root.add-server(address.text, root.custom-tv); } }
+                        }
+                    }
+                }
+                Paper {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 6px;
+                        Heading { text: @tr("SIGNED BDIX LIST"); }
+                        LineEdit { text <=> root.list-url; placeholder-text: @tr("HTTPS list update URL"); }
+                        LineEdit { text <=> root.list-key; placeholder-text: @tr("Trusted Ed25519 public key (hex)"); }
+                        KeyCap { label: @tr("CHECK FOR UPDATE"); lite: root.lite; tapped => { root.update-list(root.list-url, root.list-key); } }
+                    }
+                }
+                KeyCap { label: @tr("EXPORT ISP REPORT PDF"); lite: root.lite; tapped => { root.export-report(); } }
+                HorizontalLayout {
+                    KeyCap { label: @tr("SAVE CSV"); lite: root.lite; tapped => { root.document("csv"); } }
+                    KeyCap { label: @tr("SAVE JSON"); lite: root.lite; tapped => { root.document("json"); } }
+                    KeyCap { label: @tr("IMPORT JSON"); lite: root.lite; tapped => { root.document("import"); } }
+                }
+                Label { text: @tr("NETBOOST 0.1.0 • Network requests run when you start a test or scan. History is kept on this device."); }
+            }
+        }
+
+        Label {
+            text: root.status;
+            color: Ink.blue;
+            font-size: 11px;
+            max-height: 38px;
+            overflow: elide;
+        }
+        HorizontalLayout {
+            spacing: 3px;
+            KeyCap { label: @tr("HOME"); lite: root.lite; active: root.page == 0; tapped => { root.page = 0; } }
+            KeyCap { label: @tr("SPEED"); lite: root.lite; active: root.page == 1; tapped => { root.page = 1; } }
+            KeyCap { label: @tr("BDIX"); lite: root.lite; active: root.page == 2; tapped => { root.page = 2; } }
+            KeyCap { label: @tr("TOOLS"); lite: root.lite; active: root.page == 3; tapped => { root.page = 3; } }
+            KeyCap { label: @tr("SETUP"); lite: root.lite; active: root.page == 4; tapped => { root.page = 4; } }
+        }
+    }
+}

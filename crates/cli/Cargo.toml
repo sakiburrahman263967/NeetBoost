@@ -1,0 +1,13 @@
+[package]
+name = "netboost-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "netboost"
+path = "src/main.rs"
+
+[dependencies]
+netboost-core.workspace = true
+tokio.workspace = true
+serde_json.workspace = true

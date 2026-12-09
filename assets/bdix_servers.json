@@ -1,0 +1,2075 @@
+{
+ "version": 1,
+ "servers": [
+  {
+   "title": "ftpbd.net",
+   "url": "http://ftpbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "103.58.73.6",
+   "url": "http://103.58.73.6",
+   "cat": "M"
+  },
+  {
+   "title": "103.58.73.7",
+   "url": "http://103.58.73.7",
+   "cat": "M"
+  },
+  {
+   "title": "103.58.73.8",
+   "url": "http://103.58.73.8",
+   "cat": "M"
+  },
+  {
+   "title": "103.58.73.9",
+   "url": "http://103.58.73.9",
+   "cat": "M"
+  },
+  {
+   "title": "103.58.73.10",
+   "url": "http://103.58.73.10",
+   "cat": "M"
+  },
+  {
+   "title": "103.58.73.10:8096",
+   "url": "http://103.58.73.10:8096",
+   "cat": "M"
+  },
+  {
+   "title": "server1.ftpbd.net",
+   "url": "http://server1.ftpbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "server1.ftpbd.net/FTP-1",
+   "url": "http://server1.ftpbd.net/FTP-1",
+   "cat": "M"
+  },
+  {
+   "title": "server2.ftpbd.net",
+   "url": "http://server2.ftpbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "server2.ftpbd.net/FTP-2",
+   "url": "http://server2.ftpbd.net/FTP-2",
+   "cat": "M"
+  },
+  {
+   "title": "server3.ftpbd.net",
+   "url": "http://server3.ftpbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "server3.ftpbd.net/FTP-3",
+   "url": "http://server3.ftpbd.net/FTP-3",
+   "cat": "M"
+  },
+  {
+   "title": "server4.ftpbd.net",
+   "url": "http://server4.ftpbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "server4.ftpbd.net/FTP-4",
+   "url": "http://server4.ftpbd.net/FTP-4",
+   "cat": "M"
+  },
+  {
+   "title": "server5.ftpbd.net",
+   "url": "http://server5.ftpbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "server5.ftpbd.net/FTP-5",
+   "url": "http://server5.ftpbd.net/FTP-5",
+   "cat": "M"
+  },
+  {
+   "title": "media.ftpbd.net:8096",
+   "url": "http://media.ftpbd.net:8096",
+   "cat": "M"
+  },
+  {
+   "title": "103.170.204.84",
+   "url": "http://103.170.204.84",
+   "cat": "M"
+  },
+  {
+   "title": "new.circleftp.net",
+   "url": "http://new.circleftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "circleftp.net",
+   "url": "http://circleftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "15.1.1.4",
+   "url": "http://15.1.1.4",
+   "cat": "M"
+  },
+  {
+   "title": "ftp4.circleftp.net",
+   "url": "http://ftp4.circleftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "15.1.1.5",
+   "url": "http://15.1.1.5",
+   "cat": "M"
+  },
+  {
+   "title": "old.circleftp.net",
+   "url": "http://old.circleftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "emby.circleftp.net:8096",
+   "url": "http://emby.circleftp.net:8096",
+   "cat": "M"
+  },
+  {
+   "title": "172.16.50.4",
+   "url": "http://172.16.50.4",
+   "cat": "M"
+  },
+  {
+   "title": "172.16.50.7",
+   "url": "http://172.16.50.7",
+   "cat": "M"
+  },
+  {
+   "title": "movie.sambd.net:8096",
+   "url": "http://movie.sambd.net:8096",
+   "cat": "M"
+  },
+  {
+   "title": "samftp.com",
+   "url": "https://samftp.com",
+   "cat": "M"
+  },
+  {
+   "title": "khulnaflix.net",
+   "url": "http://khulnaflix.net",
+   "cat": "M"
+  },
+  {
+   "title": "103.153.175.254/NAS1",
+   "url": "http://103.153.175.254/NAS1",
+   "cat": "M"
+  },
+  {
+   "title": "bokasoka.net/NAS1",
+   "url": "http://bokasoka.net/NAS1",
+   "cat": "M"
+  },
+  {
+   "title": "file.khulnaflix.net",
+   "url": "http://file.khulnaflix.net",
+   "cat": "M"
+  },
+  {
+   "title": "103.120.165.196",
+   "url": "http://103.120.165.196",
+   "cat": "M"
+  },
+  {
+   "title": "discoveryftp.net",
+   "url": "http://discoveryftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "dflix.discoveryftp.net",
+   "url": "http://dflix.discoveryftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "cds1.discoveryftp.net",
+   "url": "http://cds1.discoveryftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "cds2.discoveryftp.net",
+   "url": "http://cds2.discoveryftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "cds3.discoveryftp.net",
+   "url": "http://cds3.discoveryftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "10.100.100.10",
+   "url": "http://10.100.100.10",
+   "cat": "M"
+  },
+  {
+   "title": "103.77.252.113",
+   "url": "http://103.77.252.113",
+   "cat": "M"
+  },
+  {
+   "title": "10.100.100.12",
+   "url": "http://10.100.100.12",
+   "cat": "M"
+  },
+  {
+   "title": "10.100.100.13",
+   "url": "http://10.100.100.13",
+   "cat": "M"
+  },
+  {
+   "title": "ddnbd.fun",
+   "url": "http://www.ddnbd.fun",
+   "cat": "M"
+  },
+  {
+   "title": "ctgmovies.com",
+   "url": "http://ctgmovies.com",
+   "cat": "M"
+  },
+  {
+   "title": "media.ctgfun.com",
+   "url": "http://media.ctgfun.com",
+   "cat": "M"
+  },
+  {
+   "title": "fs.ebox.live",
+   "url": "http://fs.ebox.live",
+   "cat": "M"
+  },
+  {
+   "title": "103.49.168.107",
+   "url": "http://103.49.168.107",
+   "cat": "M"
+  },
+  {
+   "title": "fileserver.ebox.live",
+   "url": "http://fileserver.ebox.live",
+   "cat": "M"
+  },
+  {
+   "title": "play.ebox.live",
+   "url": "http://play.ebox.live",
+   "cat": "M"
+  },
+  {
+   "title": "10.16.100.244",
+   "url": "http://10.16.100.244",
+   "cat": "M"
+  },
+  {
+   "title": "10.16.100.202/ftps10",
+   "url": "http://10.16.100.202/ftps10",
+   "cat": "M"
+  },
+  {
+   "title": "10.16.100.206/ftps3",
+   "url": "http://10.16.100.206/ftps3",
+   "cat": "M"
+  },
+  {
+   "title": "103.237.37.181",
+   "url": "http://103.237.37.181",
+   "cat": "M"
+  },
+  {
+   "title": "dhakamovie.com",
+   "url": "http://dhakamovie.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.43.148.68",
+   "url": "http://103.43.148.68",
+   "cat": "M"
+  },
+  {
+   "title": "103.200.36.250",
+   "url": "http://103.200.36.250",
+   "cat": "M"
+  },
+  {
+   "title": "timepassbd.live",
+   "url": "http://www.timepassbd.live",
+   "cat": "M"
+  },
+  {
+   "title": "ftp.timepassbd.live",
+   "url": "http://ftp.timepassbd.live",
+   "cat": "M"
+  },
+  {
+   "title": "11.11.11.11",
+   "url": "http://11.11.11.11",
+   "cat": "M"
+  },
+  {
+   "title": "103.204.244.70",
+   "url": "http://103.204.244.70",
+   "cat": "M"
+  },
+  {
+   "title": "103.204.244.70/Data/Data",
+   "url": "http://103.204.244.70/Data/Data",
+   "cat": "M"
+  },
+  {
+   "title": "103.106.238.74:80/Data",
+   "url": "http://103.106.238.74:80/Data",
+   "cat": "M"
+  },
+  {
+   "title": "103.106.238.74:80/Data4",
+   "url": "http://103.106.238.74:80/Data4",
+   "cat": "M"
+  },
+  {
+   "title": "103.91.144.230",
+   "url": "http://103.91.144.230",
+   "cat": "M"
+  },
+  {
+   "title": "103.91.144.230/ftpdata",
+   "url": "http://103.91.144.230/ftpdata",
+   "cat": "M"
+  },
+  {
+   "title": "uniquedownloadbd.com",
+   "url": "http://www.uniquedownloadbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.85.235.254",
+   "url": "http://103.85.235.254",
+   "cat": "M"
+  },
+  {
+   "title": "103.85.235.254/storage",
+   "url": "http://103.85.235.254/storage",
+   "cat": "M"
+  },
+  {
+   "title": "mojaloss.stream",
+   "url": "https://www.mojaloss.stream",
+   "cat": "M"
+  },
+  {
+   "title": "103.82.8.194",
+   "url": "http://103.82.8.194",
+   "cat": "M"
+  },
+  {
+   "title": "103.82.8.194/Data",
+   "url": "http://103.82.8.194/Data",
+   "cat": "M"
+  },
+  {
+   "title": "movies.fnfonlinebd.com",
+   "url": "http://movies.fnfonlinebd.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.152.18.18",
+   "url": "http://103.152.18.18",
+   "cat": "M"
+  },
+  {
+   "title": "103.152.18.18/Data",
+   "url": "http://103.152.18.18/Data",
+   "cat": "M"
+  },
+  {
+   "title": "ihub.live",
+   "url": "http://ihub.live",
+   "cat": "M"
+  },
+  {
+   "title": "sg-cdn.ihub.live:8787/download/games",
+   "url": "http://sg-cdn.ihub.live:8787/download/games",
+   "cat": "M"
+  },
+  {
+   "title": "smartflix.digital",
+   "url": "http://www.smartflix.digital",
+   "cat": "M"
+  },
+  {
+   "title": "c1movies.com",
+   "url": "http://www.c1movies.com",
+   "cat": "M"
+  },
+  {
+   "title": "bdmovies.net",
+   "url": "http://bdmovies.net",
+   "cat": "M"
+  },
+  {
+   "title": "play.linkftp.com",
+   "url": "http://play.linkftp.com",
+   "cat": "M"
+  },
+  {
+   "title": "cdn.linkftp.com",
+   "url": "http://cdn.linkftp.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.14.129.246",
+   "url": "http://103.14.129.246",
+   "cat": "M"
+  },
+  {
+   "title": "103.14.129.246/data",
+   "url": "http://103.14.129.246/data",
+   "cat": "M"
+  },
+  {
+   "title": "file.tajpata.com",
+   "url": "http://file.tajpata.com",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.83",
+   "url": "http://172.27.27.83",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.84",
+   "url": "http://172.27.27.84",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.26//2TB4",
+   "url": "http://172.27.27.26//2TB4",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.124/s1d1",
+   "url": "http://172.27.27.124/s1d1",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.244/2TB1",
+   "url": "http://172.27.27.244/2TB1",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.245/2TB1",
+   "url": "http://172.27.27.245/2TB1",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.248/2TB1",
+   "url": "http://172.27.27.248/2TB1",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.250/2TB1",
+   "url": "http://172.27.27.250/2TB1",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.251/2TB2",
+   "url": "http://172.27.27.251/2TB2",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.252/2TB2",
+   "url": "http://172.27.27.252/2TB2",
+   "cat": "M"
+  },
+  {
+   "title": "172.22.22.100",
+   "url": "http://172.22.22.100",
+   "cat": "M"
+  },
+  {
+   "title": "172.22.22.101",
+   "url": "http://172.22.22.101",
+   "cat": "M"
+  },
+  {
+   "title": "ftpweb.mazedanetworks.net",
+   "url": "http://ftpweb.mazedanetworks.net",
+   "cat": "M"
+  },
+  {
+   "title": "172.22.22.105:8096",
+   "url": "http://172.22.22.105:8096",
+   "cat": "M"
+  },
+  {
+   "title": "sunplex.net",
+   "url": "https://sunplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "storage.sunplex.net",
+   "url": "https://storage.sunplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "moviemela.live",
+   "url": "http://www.moviemela.live",
+   "cat": "M"
+  },
+  {
+   "title": "103.205.233.70",
+   "url": "http://103.205.233.70",
+   "cat": "M"
+  },
+  {
+   "title": "103.205.233.70/Data",
+   "url": "http://103.205.233.70/Data",
+   "cat": "M"
+  },
+  {
+   "title": "dhakaftp.com",
+   "url": "http://dhakaftp.com",
+   "cat": "M"
+  },
+  {
+   "title": "dhakaftp.com/Data",
+   "url": "http://dhakaftp.com/Data",
+   "cat": "M"
+  },
+  {
+   "title": "172.17.172.242",
+   "url": "http://172.17.172.242",
+   "cat": "M"
+  },
+  {
+   "title": "freedownloadbd.com",
+   "url": "http://www.freedownloadbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "media.dfnbd.net",
+   "url": "http://media.dfnbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "172.17.254.2",
+   "url": "http://172.17.254.2",
+   "cat": "M"
+  },
+  {
+   "title": "candybd.net/upload/source/movies",
+   "url": "http://candybd.net/upload/source/movies",
+   "cat": "M"
+  },
+  {
+   "title": "ftp.mcnbd.com",
+   "url": "http://ftp.mcnbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "fun.mcnbd.com",
+   "url": "http://fun.mcnbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "12.1.1.2",
+   "url": "http://12.1.1.2",
+   "cat": "M"
+  },
+  {
+   "title": "12.1.1.3/flix",
+   "url": "http://12.1.1.3/flix",
+   "cat": "M"
+  },
+  {
+   "title": "pollyflix.com",
+   "url": "http://pollyflix.com",
+   "cat": "M"
+  },
+  {
+   "title": "fs.amrbd.com",
+   "url": "http://fs.amrbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "fs2.amrbd.com",
+   "url": "http://fs2.amrbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.199.155.150",
+   "url": "http://103.199.155.150",
+   "cat": "M"
+  },
+  {
+   "title": "103.199.155.150/ftpdata",
+   "url": "http://103.199.155.150/ftpdata",
+   "cat": "M"
+  },
+  {
+   "title": "103.76.196.90",
+   "url": "http://103.76.196.90",
+   "cat": "M"
+  },
+  {
+   "title": "dnetdrive.com",
+   "url": "https://dnetdrive.com",
+   "cat": "M"
+  },
+  {
+   "title": "rangdhanu.live",
+   "url": "https://www.rangdhanu.live",
+   "cat": "M"
+  },
+  {
+   "title": "fs.rangdhanu.live",
+   "url": "http://fs.rangdhanu.live",
+   "cat": "M"
+  },
+  {
+   "title": "emby.rangdhanu.live",
+   "url": "http://emby.rangdhanu.live",
+   "cat": "M"
+  },
+  {
+   "title": "moviedom.live",
+   "url": "http://moviedom.live",
+   "cat": "M"
+  },
+  {
+   "title": "movie.moviedom.live",
+   "url": "http://movie.moviedom.live",
+   "cat": "M"
+  },
+  {
+   "title": "movie.moviedom.live/Data",
+   "url": "http://movie.moviedom.live/Data",
+   "cat": "M"
+  },
+  {
+   "title": "59.152.101.198",
+   "url": "http://59.152.101.198",
+   "cat": "M"
+  },
+  {
+   "title": "moviehaat.net",
+   "url": "http://moviehaat.net",
+   "cat": "M"
+  },
+  {
+   "title": "cdn2.moviehaat.net:8080/Upload",
+   "url": "http://cdn2.moviehaat.net:8080/Upload",
+   "cat": "M"
+  },
+  {
+   "title": "dflix.live",
+   "url": "http://dflix.live",
+   "cat": "M"
+  },
+  {
+   "title": "fs1.dflix.live",
+   "url": "http://fs1.dflix.live",
+   "cat": "M"
+  },
+  {
+   "title": "103.132.187.18",
+   "url": "http://103.132.187.18",
+   "cat": "M"
+  },
+  {
+   "title": "103.132.187.18/Data",
+   "url": "http://103.132.187.18/Data",
+   "cat": "M"
+  },
+  {
+   "title": "moviemaja.net",
+   "url": "http://moviemaja.net",
+   "cat": "M"
+  },
+  {
+   "title": "moviemaja.net/Data",
+   "url": "http://moviemaja.net/Data",
+   "cat": "M"
+  },
+  {
+   "title": "103.195.1.50",
+   "url": "http://103.195.1.50",
+   "cat": "M"
+  },
+  {
+   "title": "103.195.1.50/Data",
+   "url": "http://103.195.1.50/Data",
+   "cat": "M"
+  },
+  {
+   "title": "10.1.1.1",
+   "url": "http://10.1.1.1",
+   "cat": "M"
+  },
+  {
+   "title": "10.1.1.1/Data",
+   "url": "http://10.1.1.1/Data",
+   "cat": "M"
+  },
+  {
+   "title": "moviebazar.net",
+   "url": "http://moviebazar.net",
+   "cat": "M"
+  },
+  {
+   "title": "ibdplex.net",
+   "url": "https://ibdplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "103.113.16.46",
+   "url": "http://103.113.16.46",
+   "cat": "M"
+  },
+  {
+   "title": "103.113.16.46/Data",
+   "url": "http://103.113.16.46/Data",
+   "cat": "M"
+  },
+  {
+   "title": "45.123.41.54",
+   "url": "http://45.123.41.54",
+   "cat": "M"
+  },
+  {
+   "title": "45.123.41.54/Data",
+   "url": "http://45.123.41.54/Data",
+   "cat": "M"
+  },
+  {
+   "title": "flixhub.net",
+   "url": "http://flixhub.net",
+   "cat": "M"
+  },
+  {
+   "title": "flixhub.net/Data",
+   "url": "http://flixhub.net/Data",
+   "cat": "M"
+  },
+  {
+   "title": "103.103.239.66",
+   "url": "http://103.103.239.66",
+   "cat": "M"
+  },
+  {
+   "title": "abcmoviesbd.com",
+   "url": "http://abcmoviesbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "abcflixbd.com",
+   "url": "http://abcflixbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "smiledotnet.xyz",
+   "url": "http://smiledotnet.xyz",
+   "cat": "M"
+  },
+  {
+   "title": "blurays2u.smiledotnet.xyz",
+   "url": "http://blurays2u.smiledotnet.xyz",
+   "cat": "M"
+  },
+  {
+   "title": "ftp.alphamediazone.com",
+   "url": "http://ftp.alphamediazone.com",
+   "cat": "M"
+  },
+  {
+   "title": "asianftp.com",
+   "url": "http://asianftp.com",
+   "cat": "M"
+  },
+  {
+   "title": "anosbd.com/ftp",
+   "url": "https://www.anosbd.com/ftp",
+   "cat": "M"
+  },
+  {
+   "title": "202.4.96.121",
+   "url": "http://202.4.96.121",
+   "cat": "M"
+  },
+  {
+   "title": "binodonmela.net",
+   "url": "http://www.binodonmela.net",
+   "cat": "M"
+  },
+  {
+   "title": "118.179.223.51",
+   "url": "http://118.179.223.51",
+   "cat": "M"
+  },
+  {
+   "title": "content2.binodonmela.net",
+   "url": "http://content2.binodonmela.net",
+   "cat": "M"
+  },
+  {
+   "title": "akkadukka.com:8096",
+   "url": "http://akkadukka.com:8096",
+   "cat": "M"
+  },
+  {
+   "title": "220.152.114.214",
+   "url": "http://220.152.114.214",
+   "cat": "M"
+  },
+  {
+   "title": "aktube.live",
+   "url": "http://aktube.live",
+   "cat": "M"
+  },
+  {
+   "title": "amaderftp.net",
+   "url": "http://amaderftp.net",
+   "cat": "M"
+  },
+  {
+   "title": "bossbd.live",
+   "url": "http://bossbd.live",
+   "cat": "M"
+  },
+  {
+   "title": "cdn.bossbd.net",
+   "url": "http://cdn.bossbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "cdn1.bossbd.net",
+   "url": "http://cdn1.bossbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "cdn2.bossbd.net",
+   "url": "http://cdn2.bossbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "bolmovies.com",
+   "url": "http://www.bolmovies.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.112.63.21",
+   "url": "http://103.112.63.21",
+   "cat": "M"
+  },
+  {
+   "title": "bonsaihd.live",
+   "url": "https://bonsaihd.live",
+   "cat": "M"
+  },
+  {
+   "title": "103.87.212.46",
+   "url": "http://103.87.212.46",
+   "cat": "M"
+  },
+  {
+   "title": "10.20.30.40",
+   "url": "http://10.20.30.40",
+   "cat": "M"
+  },
+  {
+   "title": "movie.basnetbd.com",
+   "url": "http://movie.basnetbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "mars.bolbd.net",
+   "url": "http://mars.bolbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "beeflix.biz",
+   "url": "http://www.beeflix.biz",
+   "cat": "M"
+  },
+  {
+   "title": "bdplex.net",
+   "url": "http://bdplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "103.117.229.242",
+   "url": "http://103.117.229.242",
+   "cat": "M"
+  },
+  {
+   "title": "103.117.229.242/Data",
+   "url": "http://103.117.229.242/Data",
+   "cat": "M"
+  },
+  {
+   "title": "bdcineplex.com",
+   "url": "http://bdcineplex.com",
+   "cat": "M"
+  },
+  {
+   "title": "bdflixlive.com",
+   "url": "https://bdflixlive.com",
+   "cat": "M"
+  },
+  {
+   "title": "tokis.xyz",
+   "url": "http://tokis.xyz",
+   "cat": "M"
+  },
+  {
+   "title": "103.81.104.98",
+   "url": "http://103.81.104.98",
+   "cat": "M"
+  },
+  {
+   "title": "103.81.104.98/DATA/NAS1",
+   "url": "http://103.81.104.98/DATA/NAS1",
+   "cat": "M"
+  },
+  {
+   "title": "cinemabazar.net",
+   "url": "http://cinemabazar.net",
+   "cat": "M"
+  },
+  {
+   "title": "cinemabazar.net/DATA/NAS1",
+   "url": "http://cinemabazar.net/DATA/NAS1",
+   "cat": "M"
+  },
+  {
+   "title": "cinebioscope.com",
+   "url": "http://www.cinebioscope.com",
+   "cat": "M"
+  },
+  {
+   "title": "10.10.10.10",
+   "url": "http://10.10.10.10",
+   "cat": "M"
+  },
+  {
+   "title": "cineflixbd.xyz",
+   "url": "http://cineflixbd.xyz",
+   "cat": "M"
+  },
+  {
+   "title": "khulnaplex.net",
+   "url": "http://khulnaplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "khulnaplex.net/Data",
+   "url": "http://khulnaplex.net/Data",
+   "cat": "M"
+  },
+  {
+   "title": "dhakadownload.com",
+   "url": "http://www.dhakadownload.com",
+   "cat": "M"
+  },
+  {
+   "title": "dhakaiptv.com",
+   "url": "http://dhakaiptv.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.96.104.14",
+   "url": "http://103.96.104.14",
+   "cat": "M"
+  },
+  {
+   "title": "103.96.104.14/d_drive",
+   "url": "http://103.96.104.14/d_drive",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.100.3",
+   "url": "http://172.27.100.3",
+   "cat": "M"
+  },
+  {
+   "title": "172.17.17.17",
+   "url": "http://172.17.17.17",
+   "cat": "M"
+  },
+  {
+   "title": "103.25.120.118",
+   "url": "http://103.25.120.118",
+   "cat": "M"
+  },
+  {
+   "title": "fs.evonetbd.com",
+   "url": "http://fs.evonetbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.222.20.150",
+   "url": "http://103.222.20.150",
+   "cat": "M"
+  },
+  {
+   "title": "103.222.20.150/ftpdata",
+   "url": "http://103.222.20.150/ftpdata",
+   "cat": "M"
+  },
+  {
+   "title": "download.ectlink.com",
+   "url": "http://download.ectlink.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.115.82.254",
+   "url": "http://103.115.82.254",
+   "cat": "M"
+  },
+  {
+   "title": "10.100.100.2:8096",
+   "url": "http://10.100.100.2:8096",
+   "cat": "M"
+  },
+  {
+   "title": "43.246.200.82:8081",
+   "url": "http://43.246.200.82:8081",
+   "cat": "M"
+  },
+  {
+   "title": "203.96.191.70",
+   "url": "http://203.96.191.70",
+   "cat": "M"
+  },
+  {
+   "title": "203.96.191.70/Data",
+   "url": "http://203.96.191.70/Data",
+   "cat": "M"
+  },
+  {
+   "title": "plexbd.net",
+   "url": "http://plexbd.net",
+   "cat": "M"
+  },
+  {
+   "title": "plexbd.net/Data",
+   "url": "http://plexbd.net/Data",
+   "cat": "M"
+  },
+  {
+   "title": "ctgflix.com",
+   "url": "http://www.ctgflix.com",
+   "cat": "M"
+  },
+  {
+   "title": "fs.evillagectg.com",
+   "url": "http://fs.evillagectg.com",
+   "cat": "M"
+  },
+  {
+   "title": "ctghall.com",
+   "url": "http://www.ctghall.com",
+   "cat": "M"
+  },
+  {
+   "title": "ctgstream.com",
+   "url": "http://www.ctgstream.com",
+   "cat": "M"
+  },
+  {
+   "title": "ftp.com.bd",
+   "url": "http://ftp.com.bd",
+   "cat": "M"
+  },
+  {
+   "title": "media.furiousnet.net",
+   "url": "http://media.furiousnet.net",
+   "cat": "M"
+  },
+  {
+   "title": "fastplex.net",
+   "url": "https://fastplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "172.2.2.2",
+   "url": "http://172.2.2.2",
+   "cat": "M"
+  },
+  {
+   "title": "192.168.100.5/fastnet",
+   "url": "http://192.168.100.5/fastnet",
+   "cat": "M"
+  },
+  {
+   "title": "filmguro.site",
+   "url": "http://filmguro.site",
+   "cat": "M"
+  },
+  {
+   "title": "flixjar.com",
+   "url": "https://www.flixjar.com",
+   "cat": "M"
+  },
+  {
+   "title": "124.6.236.254",
+   "url": "http://124.6.236.254",
+   "cat": "M"
+  },
+  {
+   "title": "124.6.236.254/ftpdata1",
+   "url": "http://124.6.236.254/ftpdata1",
+   "cat": "M"
+  },
+  {
+   "title": "124.6.236.254:8080",
+   "url": "http://124.6.236.254:8080",
+   "cat": "M"
+  },
+  {
+   "title": "freemediabd.com",
+   "url": "http://www.freemediabd.com",
+   "cat": "M"
+  },
+  {
+   "title": "s-flix.live",
+   "url": "http://s-flix.live",
+   "cat": "M"
+  },
+  {
+   "title": "play.s-flix.live",
+   "url": "http://play.s-flix.live",
+   "cat": "M"
+  },
+  {
+   "title": "cdn.s-flix.live",
+   "url": "http://cdn.s-flix.live",
+   "cat": "M"
+  },
+  {
+   "title": "103.133.175.242/80",
+   "url": "http://103.133.175.242/80",
+   "cat": "M"
+  },
+  {
+   "title": "103.133.175.242/80/wp-content",
+   "url": "http://103.133.175.242/80/wp-content",
+   "cat": "M"
+  },
+  {
+   "title": "103.91.53.248",
+   "url": "https://103.91.53.248",
+   "cat": "M"
+  },
+  {
+   "title": "greenbytes.net.bd/ftp-bdix",
+   "url": "https://greenbytes.net.bd/ftp-bdix",
+   "cat": "M"
+  },
+  {
+   "title": "downloads.geniousnet.com",
+   "url": "http://downloads.geniousnet.com",
+   "cat": "M"
+  },
+  {
+   "title": "bdix.hitechisp.com",
+   "url": "http://bdix.hitechisp.com",
+   "cat": "M"
+  },
+  {
+   "title": "203.190.8.210",
+   "url": "http://203.190.8.210",
+   "cat": "M"
+  },
+  {
+   "title": "103.156.66.45",
+   "url": "http://103.156.66.45",
+   "cat": "M"
+  },
+  {
+   "title": "103.156.66.58/m4t1",
+   "url": "http://103.156.66.58/m4t1",
+   "cat": "M"
+  },
+  {
+   "title": "103.203.94.1:8065",
+   "url": "http://103.203.94.1:8065",
+   "cat": "M"
+  },
+  {
+   "title": "103.151.118.10",
+   "url": "http://103.151.118.10",
+   "cat": "M"
+  },
+  {
+   "title": "iboxbd.club",
+   "url": "https://iboxbd.club",
+   "cat": "M"
+  },
+  {
+   "title": "103.135.208.2",
+   "url": "http://103.135.208.2",
+   "cat": "M"
+  },
+  {
+   "title": "103.135.208.2/Data",
+   "url": "http://103.135.208.2/Data",
+   "cat": "M"
+  },
+  {
+   "title": "iboxbd.online",
+   "url": "http://iboxbd.online",
+   "cat": "M"
+  },
+  {
+   "title": "iboxbd.online/Data",
+   "url": "http://iboxbd.online/Data",
+   "cat": "M"
+  },
+  {
+   "title": "103.110.126.146:8000",
+   "url": "http://103.110.126.146:8000",
+   "cat": "M"
+  },
+  {
+   "title": "192.168.100.16",
+   "url": "http://192.168.100.16",
+   "cat": "M"
+  },
+  {
+   "title": "192.168.100.16:8096",
+   "url": "http://192.168.100.16:8096",
+   "cat": "M"
+  },
+  {
+   "title": "bdix.itcnbd.com",
+   "url": "http://bdix.itcnbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "10.28.22.2",
+   "url": "http://10.28.22.2",
+   "cat": "M"
+  },
+  {
+   "title": "162.12.215.254",
+   "url": "http://162.12.215.254",
+   "cat": "M"
+  },
+  {
+   "title": "103.219.232.190",
+   "url": "http://103.219.232.190",
+   "cat": "M"
+  },
+  {
+   "title": "movies.kloud.com.bd",
+   "url": "http://movies.kloud.com.bd",
+   "cat": "M"
+  },
+  {
+   "title": "cinehub24.com",
+   "url": "http://www.cinehub24.com",
+   "cat": "M"
+  },
+  {
+   "title": "mymoviebazar.net",
+   "url": "http://mymoviebazar.net",
+   "cat": "M"
+  },
+  {
+   "title": "mymoviebazar.net/Data",
+   "url": "http://mymoviebazar.net/Data",
+   "cat": "M"
+  },
+  {
+   "title": "mybdplex.com",
+   "url": "http://mybdplex.com",
+   "cat": "M"
+  },
+  {
+   "title": "mathanosto.top",
+   "url": "http://mathanosto.top",
+   "cat": "M"
+  },
+  {
+   "title": "mathanosto.top/Data",
+   "url": "http://mathanosto.top/Data",
+   "cat": "M"
+  },
+  {
+   "title": "movieboxbd.com",
+   "url": "http://movieboxbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "midiplex.net",
+   "url": "http://midiplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "cdn.midiplex.net",
+   "url": "http://cdn.midiplex.net",
+   "cat": "M"
+  },
+  {
+   "title": "moviescounterhd.club",
+   "url": "https://moviescounterhd.club",
+   "cat": "M"
+  },
+  {
+   "title": "203.83.177.225",
+   "url": "http://203.83.177.225",
+   "cat": "M"
+  },
+  {
+   "title": "movieserver.net",
+   "url": "http://www.movieserver.net",
+   "cat": "M"
+  },
+  {
+   "title": "moghbazar.net",
+   "url": "https://moghbazar.net",
+   "cat": "M"
+  },
+  {
+   "title": "45.118.247.178",
+   "url": "http://45.118.247.178",
+   "cat": "M"
+  },
+  {
+   "title": "45.118.247.178:8096",
+   "url": "http://45.118.247.178:8096",
+   "cat": "M"
+  },
+  {
+   "title": "megaplexbd.com",
+   "url": "http://www.megaplexbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "moviefreak.xyz",
+   "url": "https://moviefreak.xyz",
+   "cat": "M"
+  },
+  {
+   "title": "103.144.200.9",
+   "url": "http://103.144.200.9",
+   "cat": "M"
+  },
+  {
+   "title": "moviemela.xyz",
+   "url": "http://moviemela.xyz",
+   "cat": "M"
+  },
+  {
+   "title": "103.85.160.7",
+   "url": "http://103.85.160.7",
+   "cat": "M"
+  },
+  {
+   "title": "netcode.live/netcodemedia",
+   "url": "http://netcode.live/netcodemedia",
+   "cat": "M"
+  },
+  {
+   "title": "nbox.live",
+   "url": "http://nbox.live",
+   "cat": "M"
+  },
+  {
+   "title": "play.nbox.live",
+   "url": "http://play.nbox.live",
+   "cat": "M"
+  },
+  {
+   "title": "fs.nbox.live",
+   "url": "http://fs.nbox.live",
+   "cat": "M"
+  },
+  {
+   "title": "fs1.mebd.net",
+   "url": "http://fs1.mebd.net",
+   "cat": "M"
+  },
+  {
+   "title": "103.56.6.6",
+   "url": "http://103.56.6.6",
+   "cat": "M"
+  },
+  {
+   "title": "103.56.6.6/Data",
+   "url": "http://103.56.6.6/Data",
+   "cat": "M"
+  },
+  {
+   "title": "jhakkas.live",
+   "url": "http://jhakkas.live",
+   "cat": "M"
+  },
+  {
+   "title": "jhakkas.live/Data",
+   "url": "http://jhakkas.live/Data",
+   "cat": "M"
+  },
+  {
+   "title": "100.100.100.100",
+   "url": "http://100.100.100.100",
+   "cat": "M"
+  },
+  {
+   "title": "onnosomoy.com:8096",
+   "url": "http://www.onnosomoy.com:8096",
+   "cat": "M"
+  },
+  {
+   "title": "202.94.164.102",
+   "url": "http://202.94.164.102",
+   "cat": "M"
+  },
+  {
+   "title": "oitbd.net/ftp",
+   "url": "http://www.oitbd.net/ftp",
+   "cat": "M"
+  },
+  {
+   "title": "172.16.16.16",
+   "url": "http://172.16.16.16",
+   "cat": "M"
+  },
+  {
+   "title": "quickonlineftp.com",
+   "url": "http://quickonlineftp.com",
+   "cat": "M"
+  },
+  {
+   "title": "cinemacity.live",
+   "url": "http://cinemacity.live",
+   "cat": "M"
+  },
+  {
+   "title": "103.29.127.14",
+   "url": "http://103.29.127.14",
+   "cat": "M"
+  },
+  {
+   "title": "media.zerointernet.net",
+   "url": "http://media.zerointernet.net",
+   "cat": "M"
+  },
+  {
+   "title": "media.radiantbd.com",
+   "url": "http://media.radiantbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "cdn2.radiantbd.com",
+   "url": "http://cdn2.radiantbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.251.247.147",
+   "url": "http://103.251.247.147",
+   "cat": "M"
+  },
+  {
+   "title": "runwaybroadband.com/media-server",
+   "url": "https://www.runwaybroadband.com/media-server",
+   "cat": "M"
+  },
+  {
+   "title": "ftp.daffodilnet.com",
+   "url": "http://ftp.daffodilnet.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.3.226.208",
+   "url": "http://103.3.226.208",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.1",
+   "url": "http://172.27.27.1",
+   "cat": "M"
+  },
+  {
+   "title": "172.27.27.1/data",
+   "url": "http://172.27.27.1/data",
+   "cat": "M"
+  },
+  {
+   "title": "starplexbd.com",
+   "url": "http://starplexbd.com",
+   "cat": "M"
+  },
+  {
+   "title": "starplexbd.com/data",
+   "url": "http://starplexbd.com/data",
+   "cat": "M"
+  },
+  {
+   "title": "movie.smartnetltd.com",
+   "url": "http://movie.smartnetltd.com",
+   "cat": "M"
+  },
+  {
+   "title": "103.115.253.254",
+   "url": "http://103.115.253.254",
+   "cat": "M"
+  },
+  {
+   "title": "103.115.253.254/Data",
+   "url": "http://103.115.253.254/Data",
+   "cat": "M"
+  },
+  {
+   "title": "172.102.0.3",
+   "url": "http://172.102.0.3",
+   "cat": "M"
+  },
+  {
+   "title": "megaflix.tv",
+   "url": "http://megaflix.tv",
+   "cat": "M"
+  },
+  {
+   "title": "sunlit.tv",
+   "url": "http://sunlit.tv",
+   "cat": "M"
+  },
+  {
+   "title": "103.107.160.36",
+   "url": "http://103.107.160.36",
+   "cat": "M"
+  },
+  {
+   "title": "103.107.160.37/FTP/Movies",
+   "url": "http://103.107.160.37/FTP/Movies",
+   "cat": "M"
+  },
+  {
+   "title": "103.107.160.37/FTP/TVSeries",
+   "url": "http://103.107.160.37/FTP/TVSeries",
+   "cat": "M"
+  },
+  {
+   "title": "kaat.pw",
+   "url": "http://kaat.pw",
+   "cat": "M"
+  },
+  {
+   "title": "43.246.200.82:8082",
+   "url": "http://43.246.200.82:8082",
+   "cat": "M"
+  },
+  {
+   "title": "103.214.156.1",
+   "url": "http://103.214.156.1",
+   "cat": "M"
+  },
+  {
+   "title": "fs.satrong.live",
+   "url": "http://fs.satrong.live",
+   "cat": "M"
+  },
+  {
+   "title": "103.80.70.60",
+   "url": "http://103.80.70.60",
+   "cat": "M"
+  },
+  {
+   "title": "103.80.70.60/drive",
+   "url": "http://103.80.70.60/drive",
+   "cat": "M"
+  },
+  {
+   "title": "digbazi.net/drive",
+   "url": "http://digbazi.net/drive",
+   "cat": "M"
+  },
+  {
+   "title": "103.109.56.114",
+   "url": "http://103.109.56.114",
+   "cat": "M"
+  },
+  {
+   "title": "103.109.56.115",
+   "url": "http://103.109.56.115",
+   "cat": "M"
+  },
+  {
+   "title": "tetraplex.net.bd",
+   "url": "http://tetraplex.net.bd",
+   "cat": "M"
+  },
+  {
+   "title": "tnetftp.com",
+   "url": "http://www.tnetftp.com",
+   "cat": "M"
+  },
+  {
+   "title": "146.196.48.9",
+   "url": "http://146.196.48.9",
+   "cat": "M"
+  },
+  {
+   "title": "146.196.48.10",
+   "url": "http://146.196.48.10",
+   "cat": "M"
+  },
+  {
+   "title": "tufan.live",
+   "url": "http://www.tufan.live",
+   "cat": "M"
+  },
+  {
+   "title": "172.16.16.3",
+   "url": "http://172.16.16.3",
+   "cat": "M"
+  },
+  {
+   "title": "172.16.16.5",
+   "url": "http://172.16.16.5",
+   "cat": "M"
+  },
+  {
+   "title": "172.16.16.6",
+   "url": "http://172.16.16.6",
+   "cat": "M"
+  },
+  {
+   "title": "media.unique24.net",
+   "url": "http://media.unique24.net",
+   "cat": "M"
+  },
+  {
+   "title": "103.17.181.43",
+   "url": "http://103.17.181.43",
+   "cat": "M"
+  },
+  {
+   "title": "vdomela.com",
+   "url": "http://vdomela.com",
+   "cat": "M"
+  },
+  {
+   "title": "172.17.17.19",
+   "url": "http://172.17.17.19",
+   "cat": "M"
+  },
+  {
+   "title": "172.17.17.14:82",
+   "url": "http://172.17.17.14:82",
+   "cat": "M"
+  },
+  {
+   "title": "103.92.213.55",
+   "url": "http://103.92.213.55",
+   "cat": "M"
+  },
+  {
+   "title": "103.92.213.55/Data",
+   "url": "http://103.92.213.55/Data",
+   "cat": "M"
+  },
+  {
+   "title": "45.45.45.45",
+   "url": "http://45.45.45.45",
+   "cat": "M"
+  },
+  {
+   "title": "yellownetbd.com/ftp",
+   "url": "https://www.yellownetbd.com/ftp",
+   "cat": "M"
+  },
+  {
+   "title": "103.96.36.115",
+   "url": "http://103.96.36.115",
+   "cat": "M"
+  },
+  {
+   "title": "15.20.20.20",
+   "url": "http://15.20.20.20",
+   "cat": "M"
+  },
+  {
+   "title": "103.106.238.74/Data4",
+   "url": "http://103.106.238.74/Data4",
+   "cat": "M"
+  },
+  {
+   "title": "172.16.16.3:8096",
+   "url": "http://172.16.16.3:8096",
+   "cat": "M"
+  },
+  {
+   "title": "ctgtv.live",
+   "url": "http://www.ctgtv.live",
+   "cat": "T"
+  },
+  {
+   "title": "ddn.oncast.me",
+   "url": "http://ddn.oncast.me",
+   "cat": "T"
+  },
+  {
+   "title": "172.20.1.1",
+   "url": "http://172.20.1.1",
+   "cat": "T"
+  },
+  {
+   "title": "bdixtv.live",
+   "url": "http://bdixtv.live",
+   "cat": "T"
+  },
+  {
+   "title": "103.136.200.246",
+   "url": "http://103.136.200.246",
+   "cat": "T"
+  },
+  {
+   "title": "tv.ebox.live",
+   "url": "http://tv.ebox.live",
+   "cat": "T"
+  },
+  {
+   "title": "tv2.ebox.live",
+   "url": "http://tv2.ebox.live",
+   "cat": "T"
+  },
+  {
+   "title": "smartbox.digital",
+   "url": "http://smartbox.digital",
+   "cat": "T"
+  },
+  {
+   "title": "otv.ftpbd.net",
+   "url": "http://otv.ftpbd.net",
+   "cat": "T"
+  },
+  {
+   "title": "30.30.30.30",
+   "url": "http://30.30.30.30",
+   "cat": "T"
+  },
+  {
+   "title": "bokasoka.net:8080",
+   "url": "http://bokasoka.net:8080",
+   "cat": "T"
+  },
+  {
+   "title": "172.27.27.27:8080",
+   "url": "http://172.27.27.27:8080",
+   "cat": "T"
+  },
+  {
+   "title": "tv.khulnaflix.net",
+   "url": "http://tv.khulnaflix.net",
+   "cat": "T"
+  },
+  {
+   "title": "bdiptv.stream",
+   "url": "http://bdiptv.stream",
+   "cat": "T"
+  },
+  {
+   "title": "172.27.27.3",
+   "url": "http://172.27.27.3",
+   "cat": "T"
+  },
+  {
+   "title": "plusbox.tv",
+   "url": "http://plusbox.tv",
+   "cat": "T"
+  },
+  {
+   "title": "15.1.1.10",
+   "url": "http://15.1.1.10",
+   "cat": "T"
+  },
+  {
+   "title": "bdiptv.net",
+   "url": "http://bdiptv.net",
+   "cat": "T"
+  },
+  {
+   "title": "bciptv.net",
+   "url": "http://bciptv.net",
+   "cat": "T"
+  },
+  {
+   "title": "tv.rangdhanu.live",
+   "url": "http://tv.rangdhanu.live",
+   "cat": "T"
+  },
+  {
+   "title": "plus.tv.rangdhanu.live",
+   "url": "http://plus.tv.rangdhanu.live",
+   "cat": "T"
+  },
+  {
+   "title": "hdtv.rangdhanu.live",
+   "url": "https://hdtv.rangdhanu.live",
+   "cat": "T"
+  },
+  {
+   "title": "tv.roarzone.info",
+   "url": "http://tv.roarzone.info",
+   "cat": "T"
+  },
+  {
+   "title": "tv.iboxbd.online",
+   "url": "http://tv.iboxbd.online",
+   "cat": "T"
+  },
+  {
+   "title": "tv.nagordola.live",
+   "url": "http://tv.nagordola.live",
+   "cat": "T"
+  },
+  {
+   "title": "59.153.100.77",
+   "url": "http://59.153.100.77",
+   "cat": "T"
+  },
+  {
+   "title": "tv.dflix.live",
+   "url": "http://tv.dflix.live",
+   "cat": "T"
+  },
+  {
+   "title": "tv.linktech.net.bd",
+   "url": "http://tv.linktech.net.bd",
+   "cat": "T"
+  },
+  {
+   "title": "tv.tetrasoftbd.com",
+   "url": "http://tv.tetrasoftbd.com",
+   "cat": "T"
+  },
+  {
+   "title": "10.16.100.244/livetv.php",
+   "url": "http://10.16.100.244/livetv.php",
+   "cat": "T"
+  },
+  {
+   "title": "live.ctgoz.com",
+   "url": "http://live.ctgoz.com",
+   "cat": "T"
+  },
+  {
+   "title": "projapoti.live",
+   "url": "http://projapoti.live",
+   "cat": "T"
+  },
+  {
+   "title": "103.214.156.2",
+   "url": "http://103.214.156.2",
+   "cat": "T"
+  },
+  {
+   "title": "tv.satrong.live",
+   "url": "http://tv.satrong.live",
+   "cat": "T"
+  },
+  {
+   "title": "tv.aliflailabd.com",
+   "url": "http://tv.aliflailabd.com",
+   "cat": "T"
+  },
+  {
+   "title": "172.16.50.22",
+   "url": "http://172.16.50.22",
+   "cat": "T"
+  },
+  {
+   "title": "172.16.50.2",
+   "url": "http://172.16.50.2",
+   "cat": "T"
+  },
+  {
+   "title": "103.102.27.172",
+   "url": "http://103.102.27.172",
+   "cat": "T"
+  },
+  {
+   "title": "tv.nbox.live",
+   "url": "https://tv.nbox.live",
+   "cat": "T"
+  },
+  {
+   "title": "113.212.111.246",
+   "url": "http://113.212.111.246",
+   "cat": "T"
+  },
+  {
+   "title": "live.moviebazar.net",
+   "url": "http://live.moviebazar.net",
+   "cat": "T"
+  },
+  {
+   "title": "103.113.224.68",
+   "url": "http://103.113.224.68",
+   "cat": "T"
+  },
+  {
+   "title": "tv.anosbd.com",
+   "url": "http://tv.anosbd.com",
+   "cat": "T"
+  },
+  {
+   "title": "tv.flashnetbd.net",
+   "url": "http://tv.flashnetbd.net",
+   "cat": "T"
+  },
+  {
+   "title": "iptv.itcnbd.com",
+   "url": "http://iptv.itcnbd.com",
+   "cat": "T"
+  },
+  {
+   "title": "tv.medialink24.net",
+   "url": "http://tv.medialink24.net",
+   "cat": "T"
+  },
+  {
+   "title": "iptv.mcnbd.com",
+   "url": "http://iptv.mcnbd.com",
+   "cat": "T"
+  },
+  {
+   "title": "172.50.50.8",
+   "url": "http://172.50.50.8",
+   "cat": "T"
+  },
+  {
+   "title": "172.27.27.85",
+   "url": "http://172.27.27.85",
+   "cat": "T"
+  },
+  {
+   "title": "iptv.ksnetworkbd.com",
+   "url": "https://iptv.ksnetworkbd.com",
+   "cat": "T"
+  },
+  {
+   "title": "tv.fn-bd.com",
+   "url": "http://tv.fn-bd.com",
+   "cat": "T"
+  },
+  {
+   "title": "aklivetv.com",
+   "url": "http://aklivetv.com",
+   "cat": "T"
+  },
+  {
+   "title": "live.bdlan.net",
+   "url": "http://live.bdlan.net",
+   "cat": "T"
+  },
+  {
+   "title": "tv.sparklinkbd.com",
+   "url": "http://tv.sparklinkbd.com",
+   "cat": "T"
+  },
+  {
+   "title": "tv.mtbsl.com",
+   "url": "http://tv.mtbsl.com",
+   "cat": "T"
+  },
+  {
+   "title": "livetv.mirpur.online",
+   "url": "http://livetv.mirpur.online",
+   "cat": "T"
+  },
+  {
+   "title": "bdtv.live",
+   "url": "http://bdtv.live",
+   "cat": "T"
+  },
+  {
+   "title": "103.150.6.2",
+   "url": "http://103.150.6.2",
+   "cat": "T"
+  },
+  {
+   "title": "khulnatv.live",
+   "url": "http://khulnatv.live",
+   "cat": "T"
+  },
+  {
+   "title": "khulna.bid",
+   "url": "http://khulna.bid",
+   "cat": "T"
+  },
+  {
+   "title": "tv.livebdix.com",
+   "url": "https://tv.livebdix.com",
+   "cat": "T"
+  },
+  {
+   "title": "iptv.race.net.bd",
+   "url": "https://iptv.race.net.bd",
+   "cat": "T"
+  },
+  {
+   "title": "iptv.jadoodigital.com",
+   "url": "https://iptv.jadoodigital.com",
+   "cat": "T"
+  },
+  {
+   "title": "khulnaplex.net/tv",
+   "url": "http://khulnaplex.net/tv",
+   "cat": "T"
+  },
+  {
+   "title": "tv.ayanmedia.net",
+   "url": "http://tv.ayanmedia.net",
+   "cat": "T"
+  },
+  {
+   "title": "175.41.46.16",
+   "url": "http://175.41.46.16",
+   "cat": "T"
+  },
+  {
+   "title": "103.84.253.5",
+   "url": "http://103.84.253.5",
+   "cat": "T"
+  },
+  {
+   "title": "103.77.188.2",
+   "url": "http://103.77.188.2",
+   "cat": "T"
+  },
+  {
+   "title": "103.138.183.6",
+   "url": "http://103.138.183.6",
+   "cat": "T"
+  },
+  {
+   "title": "103.85.196.10",
+   "url": "http://103.85.196.10",
+   "cat": "T"
+  },
+  {
+   "title": "172.16.29.28",
+   "url": "http://172.16.29.28",
+   "cat": "T"
+  },
+  {
+   "title": "172.17.50.112",
+   "url": "http://172.17.50.112",
+   "cat": "T"
+  },
+  {
+   "title": "10.233.233.12",
+   "url": "http://10.233.233.12",
+   "cat": "T"
+  },
+  {
+   "title": "tv.bdixsports.com",
+   "url": "http://tv.bdixsports.com",
+   "cat": "T"
+  }
+ ]
+}

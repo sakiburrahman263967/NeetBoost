@@ -1,0 +1,511 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: bn\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "MainWindow"
+msgid "1 S"
+msgstr "১ সেকেন্ড"
+
+msgctxt "MainWindow"
+msgid "3 S"
+msgstr "৩ সেকেন্ড"
+
+msgctxt "MainWindow"
+msgid "5 S"
+msgstr "৫ সেকেন্ড"
+
+msgctxt "MainWindow"
+msgid "ADD BDIX SERVER"
+msgstr "বিডিআইএক্স সার্ভার যোগ করুন"
+
+msgctxt "MainWindow"
+msgid "ADD SERVER"
+msgstr "যোগ করুন"
+
+msgctxt "MainWindow"
+msgid "ALL"
+msgstr "সব"
+
+msgctxt "MainWindow"
+msgid "ANDROID APP CONTROL"
+msgstr "অ্যান্ড্রয়েড অ্যাপ নিয়ন্ত্রণ"
+
+msgctxt "MainWindow"
+msgid "BDIX"
+msgstr "বিডিআইএক্স"
+
+msgctxt "MainWindow"
+msgid "BDIX CHECKER"
+msgstr "বিডিআইএক্স পরীক্ষা"
+
+msgctxt "MainWindow"
+msgid "Byte-confirming upload URL"
+msgstr "বাইট নিশ্চিত করে এমন আপলোড URL"
+
+msgctxt "MainWindow"
+msgid "CHECK FOR UPDATE"
+msgstr "আপডেট দেখুন"
+
+msgctxt "MainWindow"
+msgid "COMPARE BDIX"
+msgstr "বিডিআইএক্স তুলনা"
+
+msgctxt "MainWindow"
+msgid "DATA USAGE"
+msgstr "ডেটা ব্যবহার"
+
+msgctxt "MainWindow"
+msgid "DEVICE"
+msgstr "ডিভাইস"
+
+
+msgctxt "MainWindow"
+msgid "Daily warning limit in MB"
+msgstr "দৈনিক সতর্কতার সীমা (MB)"
+
+msgctxt "MainWindow"
+msgid "Download URL (empty: Cloudflare)"
+msgstr "ডাউনলোড URL (খালি থাকলে Cloudflare)"
+
+msgctxt "MainWindow"
+msgid "EXPORT HISTORY CSV / JSON"
+msgstr "ইতিহাস CSV / JSON এক্সপোর্ট"
+
+msgctxt "MainWindow"
+msgid "Force stop is performed on the selected app’s Android settings screen."
+msgstr "অ্যাপ বন্ধ করতে অ্যান্ড্রয়েড সেটিংসে ফোর্স স্টপ চাপুন।"
+
+msgctxt "MainWindow"
+msgid "HOME"
+msgstr "হোম"
+
+msgctxt "MainWindow"
+msgid "HTTPS list update URL"
+msgstr "তালিকা আপডেটের HTTPS URL"
+
+msgctxt "MainWindow"
+msgid "Hostname or HTTP(S) URL"
+msgstr "হোস্টনেম বা HTTP(S) URL"
+
+msgctxt "MainWindow"
+msgid "INTERNATIONAL"
+msgstr "আন্তর্জাতিক"
+
+msgctxt "MainWindow"
+msgid "ISP package speed in Mbps"
+msgstr "আইএসপি প্যাকেজের গতি (Mbps)"
+
+msgctxt "MainWindow"
+msgid "KB/S"
+msgstr "KB/S"
+
+msgctxt "MainWindow"
+msgid "LITE OFF"
+msgstr "লাইট বন্ধ"
+
+msgctxt "MainWindow"
+msgid "LITE ON"
+msgstr "লাইট চালু"
+
+msgctxt "MainWindow"
+msgid "LIVE TRAFFIC"
+msgstr "লাইভ ট্রাফিক"
+
+msgctxt "MainWindow"
+msgid "LIVE TV"
+msgstr "লাইভ টিভি"
+
+msgctxt "MainWindow"
+msgid "MBPS"
+msgstr "MBPS"
+
+msgctxt "MainWindow"
+msgid "MEDIA"
+msgstr "মিডিয়া"
+
+msgctxt "MainWindow"
+msgid "METER INTERVAL"
+msgstr "মিটারের বিরতি"
+
+msgctxt "MainWindow"
+msgid "NETBOOST 0.1.0 • Network requests run when you start a test or scan. History is kept on this device."
+msgstr "NETBOOST 0.1.0 • পরীক্ষা বা স্ক্যান শুরু করলে নেটওয়ার্কে অনুরোধ যায়। ইতিহাস এই ডিভাইসে থাকে।"
+
+msgctxt "MainWindow"
+msgid "NETWORK DIAGNOSTICS"
+msgstr "নেটওয়ার্ক ডায়াগনস্টিকস"
+
+msgctxt "MainWindow"
+msgid "NETWORK METER & DIAGNOSTICS"
+msgstr "নেটওয়ার্ক মিটার ও ডায়াগনস্টিকস"
+
+msgctxt "MainWindow"
+msgid "NO SPEED TESTS RECORDED."
+msgstr "স্পিড টেস্টের ইতিহাস খালি।"
+
+msgctxt "MainWindow"
+msgid "Paste one URL or title | URL per line."
+msgstr "প্রতি লাইনে একটি URL বা নাম | URL পেস্ট করুন।"
+
+msgctxt "MainWindow"
+msgid "OFFLINE"
+msgstr "অফলাইন"
+
+msgctxt "MainWindow"
+msgid "ONLINE"
+msgstr "অনলাইন"
+
+msgctxt "MainWindow"
+msgid "OPEN APP INFO"
+msgstr "অ্যাপের তথ্য খুলুন"
+
+msgctxt "MainWindow"
+msgid "PLAY"
+msgstr "চালান"
+
+msgctxt "MainWindow"
+msgid "READING DEVICE INFORMATION"
+msgstr "ডিভাইসের তথ্য পড়া হচ্ছে"
+
+msgctxt "MainWindow"
+msgid "READY"
+msgstr "প্রস্তুত"
+
+msgctxt "MainWindow"
+msgid "REFRESH"
+msgstr "রিফ্রেশ"
+
+msgctxt "MainWindow"
+msgid "RUN A TEST TO RECORD A RESULT."
+msgstr "ফল দেখতে একটি পরীক্ষা চালান।"
+
+msgctxt "MainWindow"
+msgid "SAMPLE"
+msgstr "গতি মাপুন"
+
+msgctxt "MainWindow"
+msgid "SAVE"
+msgstr "সংরক্ষণ"
+
+msgctxt "MainWindow"
+msgid "SCAN BDIX AND MEASURE A SERVER TO COMPARE."
+msgstr "তুলনার জন্য বিডিআইএক্স স্ক্যান করে একটি সার্ভারের গতি মাপুন।"
+
+msgctxt "MainWindow"
+msgid "SCAN SERVERS"
+msgstr "সার্ভার স্ক্যান"
+
+msgctxt "MainWindow"
+msgid "SETTINGS"
+msgstr "সেটিংস"
+
+msgctxt "MainWindow"
+msgid "SETUP"
+msgstr "সেটিংস"
+
+msgctxt "MainWindow"
+msgid "SIGNED BDIX LIST"
+msgstr "স্বাক্ষরিত বিডিআইএক্স তালিকা"
+
+msgctxt "MainWindow"
+msgid "SPEED"
+msgstr "গতি"
+
+msgctxt "MainWindow"
+msgid "SPEED TEST"
+msgstr "স্পিড টেস্ট"
+
+msgctxt "MainWindow"
+msgid "SPEED TEST ENDPOINTS"
+msgstr "স্পিড টেস্টের ঠিকানা"
+
+msgctxt "MainWindow"
+msgid "STAR"
+msgstr "পছন্দ করুন"
+
+msgctxt "MainWindow"
+msgid "START TEST"
+msgstr "টেস্ট শুরু"
+
+msgctxt "MainWindow"
+msgid "STARTING"
+msgstr "শুরু হচ্ছে"
+
+msgctxt "MainWindow"
+msgid "STOP"
+msgstr "থামান"
+
+msgctxt "MainWindow"
+msgid "Search title or URL"
+msgstr "নাম বা URL খুঁজুন"
+
+msgctxt "MainWindow"
+msgid "TCP CHECK"
+msgstr "TCP পরীক্ষা"
+
+msgctxt "MainWindow"
+msgid "TEST HISTORY"
+msgstr "পরীক্ষার ইতিহাস"
+
+msgctxt "MainWindow"
+msgid "TOOLS"
+msgstr "টুলস"
+
+msgctxt "MainWindow"
+msgid "Traffic observed while NetBoost is active."
+msgstr "NetBoost সক্রিয় থাকার সময়ের ট্রাফিক।"
+
+msgctxt "MainWindow"
+msgid "Trusted Ed25519 public key (hex)"
+msgstr "বিশ্বস্ত Ed25519 পাবলিক কী (hex)"
+
+msgctxt "MainWindow"
+msgid "UNSTAR"
+msgstr "পছন্দ সরান"
+
+msgctxt "MainWindow"
+msgid "UNTESTED"
+msgstr "পরীক্ষা বাকি"
+
+msgctxt "MainWindow"
+msgid "WAITING FOR DEVICE COUNTERS"
+msgstr "ট্রাফিকের হিসাবের অপেক্ষায়"
+
+msgctxt "MainWindow"
+msgid "EXPORT ISP REPORT PDF"
+msgstr "আইএসপি রিপোর্ট PDF এক্সপোর্ট"
+
+msgctxt "MainWindow"
+msgid "CLEAN CACHED APP"
+msgstr "ক্যাশড অ্যাপ বন্ধ করুন"
+
+msgctxt "MainWindow"
+msgid "COMPARE DNS"
+msgstr "ডিএনএস গতি তুলনা"
+
+msgctxt "MainWindow"
+msgid "APP USAGE"
+msgstr "অ্যাপ ডেটা ব্যবহার"
+
+msgctxt "MainWindow"
+msgid "GRANT ACCESS"
+msgstr "অ্যাক্সেস দিন"
+
+msgctxt "MainWindow"
+msgid "CLEAR APP CACHE"
+msgstr "অ্যাপ ক্যাশ পরিষ্কার"
+
+
+msgctxt "MainWindow"
+msgid "7 DAYS"
+msgstr "৭ দিন"
+
+msgctxt "MainWindow"
+msgid "30 DAYS"
+msgstr "৩০ দিন"
+
+msgctxt "MainWindow"
+msgid "ALL MODES"
+msgstr "সব ধরন"
+
+msgctxt "MainWindow"
+msgid "ALL TIME"
+msgstr "সব সময়"
+
+msgctxt "MainWindow"
+msgid "APP INFO"
+msgstr "অ্যাপের তথ্য"
+
+msgctxt "MainWindow"
+msgid "APPLY"
+msgstr "প্রয়োগ করুন"
+
+msgctxt "MainWindow"
+msgid "CANCEL"
+msgstr "বাতিল"
+
+msgctxt "MainWindow"
+msgid "CONFIRM CLEAR"
+msgstr "মুছে ফেলুন"
+
+msgctxt "MainWindow"
+msgid "CONFIRM HIDE"
+msgstr "লুকিয়ে রাখুন"
+
+msgctxt "MainWindow"
+msgid "Cloudflare measurement token (session only)"
+msgstr "Cloudflare পরীক্ষার টোকেন (শুধু এই সেশনে)"
+
+msgctxt "MainWindow"
+msgid "Download URLs separated by spaces (empty: Cloudflare)"
+msgstr "ডাউনলোড লিংক স্পেস দিয়ে লিখুন (খালি রাখলে Cloudflare)"
+
+msgctxt "MainWindow"
+msgid "Filter by ISP name"
+msgstr "আইএসপির নাম দিয়ে খুঁজুন"
+
+msgctxt "MainWindow"
+msgid "From YYYY-MM-DD"
+msgstr "শুরু YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "To YYYY-MM-DD"
+msgstr "শেষ YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "HAPTICS OFF"
+msgstr "কম্পন বন্ধ"
+
+msgctxt "MainWindow"
+msgid "HAPTICS ON"
+msgstr "কম্পন চালু"
+
+msgctxt "MainWindow"
+msgid "HIDE OFFLINE"
+msgstr "অফলাইন লুকান"
+
+msgctxt "MainWindow"
+msgid "IMPORT JSON"
+msgstr "JSON থেকে ফেরান"
+
+msgctxt "MainWindow"
+msgid "ISP name for new tests"
+msgstr "নতুন পরীক্ষার জন্য আইএসপির নাম"
+
+msgctxt "MainWindow"
+msgid "LOAD WI-FI / MOBILE TOTALS"
+msgstr "ওয়াই-ফাই ও মোবাইলের হিসাব দেখুন"
+
+msgctxt "MainWindow"
+msgid "Low RAM warning below MiB"
+msgstr "খালি র‍্যাম কত MiB-এর নিচে গেলে সতর্ক করবে"
+
+msgctxt "MainWindow"
+msgid "MOBILE"
+msgstr "মোবাইল"
+
+msgctxt "MainWindow"
+msgid "NETWORKS"
+msgstr "সব নেটওয়ার্ক"
+
+msgctxt "MainWindow"
+msgid "NORMAL"
+msgstr "সাধারণ"
+
+msgctxt "MainWindow"
+msgid "PUBLIC IP / ASN VIA IPINFO"
+msgstr "IPinfo থেকে পাবলিক আইপি ও এএসএন"
+
+msgctxt "MainWindow"
+msgid "RECENT APPS BY FOREGROUND TIME"
+msgstr "ব্যবহারের সময় অনুযায়ী সাম্প্রতিক অ্যাপ"
+
+msgctxt "MainWindow"
+msgid "RESTORE HIDDEN"
+msgstr "লুকানো সার্ভার ফেরান"
+
+msgctxt "MainWindow"
+msgid "SAVE CSV"
+msgstr "CSV সংরক্ষণ"
+
+msgctxt "MainWindow"
+msgid "SAVE JSON"
+msgstr "JSON সংরক্ষণ"
+
+msgctxt "MainWindow"
+msgid "SHARE LATEST RECEIPT"
+msgstr "সর্বশেষ পরীক্ষার রসিদ শেয়ার"
+
+msgctxt "MainWindow"
+msgid "SOUND OFF"
+msgstr "শব্দ বন্ধ"
+
+msgctxt "MainWindow"
+msgid "SOUND ON"
+msgstr "শব্দ চালু"
+
+msgctxt "MainWindow"
+msgid "Speed alert below % of ISP plan"
+msgstr "প্যাকেজের কত শতাংশের নিচে গতি কমার সতর্কতা চান"
+
+msgctxt "MainWindow"
+msgid "TREND"
+msgstr "সাম্প্রতিক ফল"
+
+msgctxt "MainWindow"
+msgid "WI-FI"
+msgstr "ওয়াই-ফাই"
+
+msgctxt "MainWindow"
+msgid "Enable Usage Access to view Wi-Fi and mobile totals for the selected dates."
+msgstr "নির্বাচিত তারিখের ওয়াই-ফাই ও মোবাইল ব্যবহার দেখতে Usage Access দিন।"
+
+msgctxt "MainWindow"
+msgid "STORAGE CLEANUP"
+msgstr "স্টোরেজ পরিষ্কার"
+
+msgctxt "MainWindow"
+msgid "Removes regular files in NetBoost’s private cache folder only."
+msgstr "এতে NetBoost-এর নিজস্ব ক্যাশ ফোল্ডারের ফাইলগুলো মুছবে।"
+
+msgctxt "MainWindow"
+msgid "BROWSE STORAGE FOLDER"
+msgstr "ফোল্ডারের ফাইল বিশ্লেষণ"
+
+msgctxt "MainWindow"
+msgid "TRACE ROUTE"
+msgstr "নেটওয়ার্কের পথ দেখুন"
+
+msgctxt "MainWindow"
+msgid "WI-FI ANALYZER"
+msgstr "ওয়াই-ফাই বিশ্লেষণ"
+
+msgctxt "MainWindow"
+msgid "Scan results require location permission and may be cached by Android."
+msgstr "স্ক্যান করতে অবস্থানের অনুমতি লাগে। অ্যান্ড্রয়েড আগের স্ক্যানের ফলও দেখাতে পারে।"
+
+msgctxt "MainWindow"
+msgid "SCAN WI-FI"
+msgstr "ওয়াই-ফাই স্ক্যান"
+
+msgctxt "MainWindow"
+msgid "Package names, separated by commas"
+msgstr "প্যাকেজের নাম কমা দিয়ে লিখুন"
+
+msgctxt "MainWindow"
+msgid "PROTECT PACKAGES"
+msgstr "প্যাকেজ সুরক্ষিত করুন"
+
+msgctxt "MainWindow"
+msgid "REMOVE PROTECTION"
+msgstr "সুরক্ষা সরান"
+
+msgctxt "MainWindow"
+msgid "TURN METER NOTIFICATION OFF"
+msgstr "মিটারের নোটিফিকেশন বন্ধ করুন"
+
+msgctxt "MainWindow"
+msgid "TURN METER NOTIFICATION ON"
+msgstr "মিটারের নোটিফিকেশন চালু করুন"
+
+msgctxt "MainWindow"
+msgid "SCHEDULED SPEED TEST"
+msgstr "নির্ধারিত সময়ে স্পিড টেস্ট"
+
+msgctxt "MainWindow"
+msgid "On Android, background tests use unmetered networks."
+msgstr "অ্যান্ড্রয়েডে ব্যাকগ্রাউন্ড পরীক্ষা ডেটা-মিটারবিহীন নেটওয়ার্কে চলে।"
+
+msgctxt "MainWindow"
+msgid "SCHEDULE ON"
+msgstr "সময়সূচি চালু"
+
+msgctxt "MainWindow"
+msgid "SCHEDULE OFF"
+msgstr "সময়সূচি বন্ধ"
+
+msgctxt "MainWindow"
+msgid "Hours (1–168)"
+msgstr "ঘণ্টা (১–১৬৮)"
