@@ -11,13 +11,13 @@
 [![Rust](https://img.shields.io/badge/Rust-1.95%2B-orange?logo=rust)](https://www.rust-lang.org/)
 [![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
 [![Slint](https://img.shields.io/badge/Slint-1.19.1-2379F4)](https://slint.dev/)
-[![Version](https://img.shields.io/badge/version-0.1.0-lightgrey)](STATUS.md)
+![Version](https://img.shields.io/badge/version-0.1.0-lightgrey)
 
 [About](#about) · [Features](#features) · [Build and run](#build-and-run) · [Screens](#screens) · [Privacy](#privacy) · [Roadmap](#roadmap)
 
 </div>
 
-> **Status:** source v0.1.0. No APK in this drop yet. Build and device behaviour are still unverified — see [STATUS.md](STATUS.md).
+> **Status:** source v0.1.0 (rewritten). Desktop build and tests verified locally. Android build is still unverified — see [BUILD_ANDROID.md](BUILD_ANDROID.md).
 
 ## About
 
@@ -46,9 +46,16 @@ Rust 1.95+, Slint 1.19.1 pinned.
 ```sh
 cargo test --workspace --features netboost-app/desktop
 cargo run -p netboost-app --features desktop
-cargo run -p netboost-cli -- list
+cargo run -p netboost-cli -- bdix
+cargo run -p netboost-cli -- speed
 cargo run -p netboost-cli -- sys
-cargo run -p netboost-cli -- dns example.com
+cargo run -p netboost-cli -- meter 5
+```
+
+Headless UI screenshots (no display needed):
+
+```sh
+cargo run -p netboost-app --bin shot -- desktop-check/shot
 ```
 
 **Android** (JDK 17, API 26+, target API 36, NDK r30):
@@ -58,21 +65,21 @@ sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.
 export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/30.0.16248370"
 rustup target add aarch64-linux-android
 cargo install --locked cargo-apk2 --version 1.5.0
-cargo apk2 build --manifest-path crates/app/Cargo.toml --target aarch64-linux-android --lib
+cargo apk2 build --manifest-path crates/app/Cargo.toml --target aarch64-linux-android --features android --lib
 ```
 
-GitHub Actions builds the desktop app and debug APKs for `aarch64`, `armv7` and `x86_64`, and runs the x86_64 APK on emulators for API 26, 29, 31, 33, 34 and 36.
+GitHub Actions builds the desktop app and debug APKs for `aarch64`, `armv7` and `x86_64`.
 
 ## Project layout
 
 ```text
 crates/
-  app/    Slint UI, Android entry, Java service wrappers, Bangla translations
-  cli/    netboost-cli: list, sys, dns
-  core/   speed, BDIX, diagnostics and system logic
+  app/    Slint UI, android_main entry, headless shot tool, flow tests
+  cli/    netboost-cli: bdix, speed, sys, meter
+  core/   bdix, speedtest, netmeter, diagnostics, db, export, report
 assets/   bundled BDIX server list, banner
 fastlane/ F-Droid / store metadata (en-US, bn-BD)
-scripts/  helper scripts
+BUILD_ANDROID.md  Android build notes (unverified)
 ```
 
 ## Screens
@@ -82,6 +89,7 @@ scripts/  helper scripts
 - **BDIX** — ledger scan, online / offline stamps, rank, sample, favourites.
 - **Tools** — cleaner, app killer, CPU monitor, diagnostics.
 - **Settings** — theme, language, units, endpoints, ISP plan, limits, export.
+- **Diagnostics** — DNS speed compare, port check, IP / ISP info.
 
 ## Privacy
 
@@ -89,11 +97,12 @@ Settings, counters and history stay on the device. The app only makes network re
 
 ## Roadmap
 
-- [ ] APK generation and device launch
+- [ ] First Android APK build and device launch
+- [ ] Emulator checks (needs the real APK package / activity first)
 - [ ] Signed APK and GitHub release
 - [ ] F-Droid metadata
 - [ ] Cellular details
 - [ ] Scheduled tests
 - [ ] ISP complaint report
 
-Full list and per-area verification in [STATUS.md](STATUS.md).
+Android build notes in [BUILD_ANDROID.md](BUILD_ANDROID.md).
